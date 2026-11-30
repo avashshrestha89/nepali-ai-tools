@@ -4,7 +4,9 @@ import assert from 'node:assert/strict'
 import {
   TRIAL_CREDITS, TRIAL_DAYS, TRIAL_IP_DAILY_MAX, TRIAL_DAILY_MAX,
   canonicalEmail, isTrialEligible, applyTrialExpiry, trialBlocksFeature, clearTrialOnPurchase,
+  maybeGrantTrial,
 } from '../lib/trial.js'
+import { createFakeRedis, createBrokenRedis } from './helpers/fakeRedis.mjs'
 
 const fresh = () => ({ email: 'a@x.com', credits: 0, isPendingPayment: true, tier: 'free' })
 
@@ -75,4 +77,88 @@ test('clearTrialOnPurchase removes expiry fields and keeps credits', () => {
   assert.equal('trialExpiresAt' in out, false)
   assert.equal('trialExpired' in out, false)
   assert.equal(out.credits, 90)
+})
+
+// ── maybeGrantTrial ─────────────────────────────────────────────────────────
+const NOW = new Date('2026-11-30T10:00:00Z')
+const DAY = '2026-11-30'
+const mk = (email) => ({ email, credits: 0, isPendingPayment: true, tier: 'free' })
+
+test('maybeGrantTrial grants 500 credits, plan trial, 7 day expiry', async () => {
+  const r = createFakeRedis()
+  const out = await maybeGrantTrial(r, 'a@x.com', mk('a@x.com'), '1.1.1.1', NOW)
+  assert.equal(out.granted, true)
+  assert.equal(out.unavailable, null)
+  assert.equal(out.user.credits, 500)
+  assert.equal(out.user.isPendingPayment, false)
+  assert.equal(out.user.plan, 'trial')
+  assert.equal(out.user.trialGranted, true)
+  assert.equal(out.user.trialExpiresAt, '2026-12-07T10:00:00.000Z')
+})
+
+test('maybeGrantTrial blocks a second grant for the same canonical email', async () => {
+  const r = createFakeRedis()
+  await maybeGrantTrial(r, 'john.doe@gmail.com', mk('john.doe@gmail.com'), '1.1.1.1', NOW)
+  const again = await maybeGrantTrial(r, 'johndoe+2@googlemail.com', mk('johndoe+2@googlemail.com'), '2.2.2.2', NOW)
+  assert.equal(again.granted, false)
+  assert.equal(again.unavailable, 'already_used')
+  assert.equal(again.user.credits, 0)
+})
+
+test('two simultaneous calls for one email grant exactly once', async () => {
+  const r = createFakeRedis()
+  const results = await Promise.all([
+    maybeGrantTrial(r, 'a@x.com', mk('a@x.com'), '1.1.1.1', NOW),
+    maybeGrantTrial(r, 'a@x.com', mk('a@x.com'), '1.1.1.1', NOW),
+  ])
+  assert.equal(results.filter(x => x.granted).length, 1)
+})
+
+test('sixth grant from one IP is refused with ip_cap and frees the email guard', async () => {
+  const r = createFakeRedis()
+  for (let i = 1; i <= 5; i++) {
+    const g = await maybeGrantTrial(r, `u${i}@x.com`, mk(`u${i}@x.com`), '9.9.9.9', NOW)
+    assert.equal(g.granted, true)
+  }
+  const sixth = await maybeGrantTrial(r, 'u6@x.com', mk('u6@x.com'), '9.9.9.9', NOW)
+  assert.equal(sixth.granted, false)
+  assert.equal(sixth.unavailable, 'ip_cap')
+  assert.equal(await r.get('trial:email:u6@x.com'), null)
+  assert.equal(await r.get(`trial:ip:9.9.9.9:${DAY}`), 5)
+})
+
+test('51st grant of the day is refused with daily_cap and releases email and IP guards', async () => {
+  const r = createFakeRedis()
+  await r.set(`trial:day:${DAY}`, 50)
+  const out = await maybeGrantTrial(r, 'late@x.com', mk('late@x.com'), '3.3.3.3', NOW)
+  assert.equal(out.granted, false)
+  assert.equal(out.unavailable, 'daily_cap')
+  assert.equal(await r.get('trial:email:late@x.com'), null)
+  assert.equal(await r.get(`trial:ip:3.3.3.3:${DAY}`), 0)
+  assert.equal(await r.get(`trial:day:${DAY}`), 50)
+})
+
+test('ineligible users are returned unchanged and use no guards', async () => {
+  const r = createFakeRedis()
+  const paid = { email: 'p@x.com', credits: 0, isPendingPayment: true, tier: 'paid' }
+  const out = await maybeGrantTrial(r, 'p@x.com', paid, '1.1.1.1', NOW)
+  assert.equal(out.granted, false)
+  assert.equal(out.unavailable, null)
+  assert.equal(out.user, paid)
+  assert.equal(r.store.size, 0)
+})
+
+test('a missing IP does not throw and grants nothing', async () => {
+  for (const ip of ['', undefined]) {
+    const r = createFakeRedis()
+    const out = await maybeGrantTrial(r, 'a@x.com', mk('a@x.com'), ip, NOW)
+    assert.equal(out.granted, false)
+    assert.equal(r.store.size, 0)
+  }
+})
+
+test('a Redis failure does not throw and grants nothing', async () => {
+  const out = await maybeGrantTrial(createBrokenRedis(), 'a@x.com', mk('a@x.com'), '1.1.1.1', NOW)
+  assert.equal(out.granted, false)
+  assert.equal(out.user.credits, 0)
 })
