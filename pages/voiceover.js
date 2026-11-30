@@ -1272,6 +1272,11 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
                 <div style={{fontSize:24,fontWeight:800,color:credits === 0 ? '#DC143C' : '#1976D2',fontFamily:'Sora,sans-serif'}}>{credits.toLocaleString()}</div>
                 <div style={{fontSize:12,color:'#888',marginTop:2}}>Swor Credits remaining</div>
                 <div style={{fontSize:11,color:'#888',marginTop:4}}>1 credit = 1 Nepali character</div>
+                {session.isTrial && !session.trialExpired && session.trialExpiresAt && (
+                  <div style={{fontSize:11,color:'#1976D2',marginTop:4,fontWeight:600}}>
+                    Free trial: valid until {new Date(session.trialExpiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                  </div>
+                )}
               </div>
             ) : isAnon ? (
               <div>
@@ -1296,13 +1301,36 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
     <div style={{fontSize:13,color:'#6e6e73',lineHeight:1.6}}>
       Your account is ready! Please complete your payment via eSewa or Khalti and send the confirmation to our WhatsApp. Your credits will be activated within 5 minutes.
     </div>
-    <a href="https://wa.me/19255379425?text=Namaste%20Avash!%20I%20have%20completed%20my%20payment%20for%20Swor%20AI.%20Please%20activate%20my%20account."
+    <a href={`https://wa.me/19255379425?text=Namaste%20Avash!%20I%20have%20completed%20my%20payment%20for%20Swor%20AI.%20Please%20activate%20my%20account.%20My%20account%20email%3A%20${encodeURIComponent(session.email || '')}`}
       target="_blank" rel="noreferrer"
       style={{display:'inline-block',marginTop:12,background:'#25D366',color:'#fff',padding:'10px 20px',borderRadius:10,fontSize:13,fontWeight:700,textDecoration:'none'}}>
       💬 Confirm Payment on WhatsApp
     </a>
   </div>
 )}
+          {/* FREE TRIAL: upgrade panel, and notices when no trial could be granted */}
+          {session && session.isTrial && credits === 0 && (
+            <div className="vo-o-95" style={{background:'rgba(37,211,102,.08)',border:'1.5px solid rgba(37,211,102,.35)',borderRadius:14,padding:20,marginBottom:16,textAlign:'center'}}>
+              <div style={{fontFamily:'Sora,sans-serif',fontSize:15,fontWeight:700,color:'#1d1d1f',marginBottom:6}}>
+                {session.trialExpired ? 'Your free trial has ended' : 'You used your free trial credits'}
+              </div>
+              <div style={{fontSize:13,color:'#6e6e73',lineHeight:1.6}}>
+                Buy Starter to keep going. NPR 499 for 8,000 credits.
+              </div>
+              <a href={`https://wa.me/19255379425?text=${encodeURIComponent(`Namaste Avash! I want to buy the Swor AI Starter Pack (NPR 499). My account email: ${session.email || ''}`)}`}
+                target="_blank" rel="noreferrer"
+                style={{display:'inline-block',marginTop:12,background:'#25D366',color:'#fff',padding:'10px 20px',borderRadius:10,fontSize:13,fontWeight:700,textDecoration:'none'}}>
+                Buy Starter on WhatsApp
+              </a>
+            </div>
+          )}
+          {session && session.isPendingPayment && (session.trialUnavailable === 'daily_cap' || session.trialUnavailable === 'ip_cap') && (
+            <div className="vo-o-95" style={{background:'rgba(255,149,0,.08)',border:'1.5px solid rgba(255,149,0,.3)',borderRadius:14,padding:16,marginBottom:16,textAlign:'center',fontSize:13,color:'#6e6e73',lineHeight:1.6}}>
+              {session.trialUnavailable === 'daily_cap'
+                ? "Today's free trials are used up. Come back tomorrow or buy a pack."
+                : 'Free trials are full for your network today. Buy a pack to start now.'}
+            </div>
+          )}
           {hasNoCredits && (
             <>
               {/* Demo Box */}
