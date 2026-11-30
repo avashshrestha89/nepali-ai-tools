@@ -269,8 +269,8 @@ const filtered = ALL_VOICES.filter(v => {
         display:'flex',alignItems:'center',justifyContent:'space-between'
       }}>
         <Link href="/" style={{display:'flex',alignItems:'center',gap:8}}>
-          <div style={{width:30,height:30,borderRadius:8,background:'linear-gradient(135deg,#DC143C,#FF6B8A)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,color:'#fff',fontWeight:800}}>M</div>
-          <span style={{fontSize:15,fontWeight:700,fontFamily:'Sora,sans-serif',letterSpacing:'-0.3px',color:scrolled?'#1d1d1f':'#1d1d1f'}}>MeroAD.ai</span>
+          <div style={{width:30,height:30,borderRadius:8,background:'linear-gradient(135deg,#DC143C,#FF6B8A)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,color:'#fff',fontWeight:800}}>S</div>
+          <span style={{fontSize:15,fontWeight:700,fontFamily:'Sora,sans-serif',letterSpacing:'-0.3px',color:scrolled?'#1d1d1f':'#1d1d1f'}}>Swor AI</span>
         </Link>
         <div style={{display:'flex',alignItems:'center',gap:10}}>
           <button onClick={toggleLanguage} className={`lang-btn${scrolled?' lang-btn-scroll':''}${isNepali?' on':''}`}>
@@ -296,9 +296,6 @@ const filtered = ALL_VOICES.filter(v => {
         {/* SWOR AI Brand Name */}
         <div className="fu" style={{marginBottom:8,position:'relative',zIndex:1}}>
           <div className="swor-brand">SWOR AI</div>
-          <div style={{textAlign:'center',fontSize:11,fontWeight:600,color:'rgba(220,20,60,.5)',letterSpacing:'0.15em',textTransform:'uppercase',marginTop:4}}>
-            A Product of MeroAD.ai
-          </div>
         </div>
 
         {/* Two column layout */}
@@ -1268,6 +1265,54 @@ const filtered = ALL_VOICES.filter(v => {
 </section>
 
  
+
+{/* ══ JSON-LD ENTITY SCHEMA: brand = Swor AI, parent = MeroAD.ai ══ */}
+<script
+  type="application/ld+json"
+  dangerouslySetInnerHTML={{__html: JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://meroadai.com/#organization",
+        "name": "MeroAD.ai",
+        "url": "https://meroadai.com",
+        "brand": { "@id": "https://meroadai.com/#software" },
+        "foundingLocation": { "@type": "Place", "name": "Kathmandu, Nepal" },
+        "sameAs": [
+          "https://www.tiktok.com/@meroadai",
+          "https://facebook.com/meroadai",
+          "https://instagram.com/meroadai"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://meroadai.com/#website",
+        "name": "Swor AI",
+        "alternateName": ["SWOR AI", "Swor AI by MeroAD.ai", "sworai.com"],
+        "url": "https://meroadai.com",
+        "inLanguage": ["en", "ne"],
+        "publisher": { "@id": "https://meroadai.com/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://meroadai.com/#software",
+        "name": "Swor AI",
+        "description": "Swor AI is a Nepali text-to-speech platform that turns Devanagari text into 30+ natural Nepali AI voices for TikTok, YouTube, news and ads. A product of MeroAD.ai, Kathmandu, Nepal.",
+        "url": "https://meroadai.com",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web",
+        "publisher": { "@id": "https://meroadai.com/#organization" },
+        "offers": {
+          "@type": "Offer",
+          "price": "499",
+          "priceCurrency": "NPR",
+          "description": "Starter Pack, 8,000 credits"
+        }
+      }
+    ]
+  })}}
+/>
 
 {/* ══ JSON-LD FAQ SCHEMA FOR SEO / AEO ══ */}
 <script
