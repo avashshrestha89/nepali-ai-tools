@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {
   TRIAL_CREDITS, TRIAL_DAYS, TRIAL_IP_DAILY_MAX, TRIAL_DAILY_MAX,
   canonicalEmail, isTrialEligible, applyTrialExpiry, trialBlocksFeature, clearTrialOnPurchase,
-  maybeGrantTrial,
+  maybeGrantTrial, resolveTrialState, isTrialExpired,
 } from '../lib/trial.js'
 import { createFakeRedis, createBrokenRedis } from './helpers/fakeRedis.mjs'
 
@@ -161,4 +161,62 @@ test('a Redis failure does not throw and grants nothing', async () => {
   const out = await maybeGrantTrial(createBrokenRedis(), 'a@x.com', mk('a@x.com'), '1.1.1.1', NOW)
   assert.equal(out.granted, false)
   assert.equal(out.user.credits, 0)
+})
+
+// ── resolveTrialState ───────────────────────────────────────────────────────
+const stored = async (r, email) => JSON.parse(await r.get(`user:${email}`))
+
+test('resolveTrialState grants and persists the user record', async () => {
+  const r = createFakeRedis()
+  const out = await resolveTrialState(r, 'a@x.com', mk('a@x.com'), '1.1.1.1', NOW)
+  assert.equal(out.granted, true)
+  assert.equal(out.user.plan, 'trial')
+  assert.equal((await stored(r, 'a@x.com')).credits, 500)
+})
+
+test('resolveTrialState zeroes an expired trial, persists it, and never grants a second trial', async () => {
+  const r = createFakeRedis()
+  const expired = { email: 'e@x.com', plan: 'trial', credits: 80, isPendingPayment: false, tier: 'free',
+    trialGranted: true, trialExpiresAt: '2026-11-20T00:00:00.000Z' }
+  const out = await resolveTrialState(r, 'e@x.com', expired, '1.1.1.1', NOW)
+  assert.equal(out.granted, false)
+  assert.equal(out.user.credits, 0)
+  assert.equal(out.user.trialExpired, true)
+  const saved = await stored(r, 'e@x.com')
+  assert.equal(saved.credits, 0)
+  assert.equal(saved.trialExpired, true)
+  // signing in again changes nothing
+  const again = await resolveTrialState(r, 'e@x.com', saved, '1.1.1.1', NOW)
+  assert.equal(again.granted, false)
+  assert.equal(again.user.credits, 0)
+})
+
+test('resolveTrialState does not write a paid user at all', async () => {
+  const r = createFakeRedis()
+  const paid = { email: 'p@x.com', plan: 'starter', credits: 8000, isPendingPayment: false, tier: 'paid' }
+  const out = await resolveTrialState(r, 'p@x.com', paid, '1.1.1.1', NOW)
+  assert.equal(out.user, paid)
+  assert.equal(r.store.size, 0)
+})
+
+test('resolveTrialState refuses the trial and frees the email guard when saving the user fails', async () => {
+  const r = createFakeRedis()
+  const realSet = r.set.bind(r)
+  r.set = async (k, v, o) => { if (k.startsWith('user:')) throw new Error('write failed'); return realSet(k, v, o) }
+  const out = await resolveTrialState(r, 'a@x.com', mk('a@x.com'), '1.1.1.1', NOW)
+  assert.equal(out.granted, false)
+  assert.equal(out.user.credits, 0)
+  assert.equal(await r.get('trial:email:a@x.com'), null)
+})
+
+// ── isTrialExpired (used by handlers that deduct credits) ───────────────────
+test('isTrialExpired is true for a trial past its date, or already flagged', () => {
+  assert.equal(isTrialExpired({ plan: 'trial', trialExpiresAt: '2026-11-01T00:00:00Z' }, NOW), true)
+  assert.equal(isTrialExpired({ plan: 'trial', trialExpired: true }, NOW), true)
+})
+
+test('isTrialExpired is false for a live trial and for any non-trial plan', () => {
+  assert.equal(isTrialExpired({ plan: 'trial', trialExpiresAt: '2026-12-05T00:00:00Z' }, NOW), false)
+  assert.equal(isTrialExpired({ plan: 'starter', trialExpiresAt: '2026-11-01T00:00:00Z', trialExpired: true }, NOW), false)
+  assert.equal(isTrialExpired({}, NOW), false)
 })

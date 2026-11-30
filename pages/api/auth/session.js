@@ -1,5 +1,6 @@
 import { createRedisClient } from '../../../lib/redis'
 import { canUseVoiceChanger } from '../../../lib/voiceChanger'
+import { resolveTrialState } from '../../../lib/trial'
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
@@ -22,7 +23,12 @@ export default async function handler(req, res) {
     const raw = await redis.get(`user:${email}`)
     if (!raw) return res.status(200).json({ loggedIn: false })
 
-    const user = typeof raw === 'string' ? JSON.parse(raw) : raw
+    let user = typeof raw === 'string' ? JSON.parse(raw) : raw
+
+    // Free trial: grant (first verified read) and expiry. Fails closed, never throws.
+    const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()
+    const trial = await resolveTrialState(redis, email, user, ip)
+    user = trial.user
 
     const betaRemaining = user.betaActive
       ? Math.max(0, user.generationsLimit - user.generationsUsed)
@@ -55,6 +61,11 @@ return res.status(200).json({
       isLegacy: user.isLegacy || false,
       isPendingPayment: user.isPendingPayment || false,
       canVoiceChange: canUseVoiceChanger(user),
+      plan: user.plan || null,
+      isTrial: user.plan === 'trial',
+      trialExpiresAt: user.trialExpiresAt || null,
+      trialExpired: user.trialExpired || false,
+      trialUnavailable: trial.unavailable,
     })
   } catch (error) {
     console.error('Session error:', error)

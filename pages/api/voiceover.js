@@ -3,6 +3,7 @@ import { put, del } from '@vercel/blob'
 import { Redis } from '@upstash/redis'
 import { createHash } from 'crypto'
 import { stripTags } from '../../lib/tags'
+import { isTrialExpired } from '../../lib/trial'
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
@@ -231,6 +232,14 @@ export default async function handler(req, res) {
   } catch (err) {
     console.error('User lookup error:', err)
     return res.status(500).json({ code: 'SERVER_ERROR', error: 'Server error. Please try again.' })
+  }
+
+  // ── Free trial that has ended: refuse before any deduction ──────────────
+  if (isTrialExpired(user)) {
+    return res.status(403).json({
+      code: 'TRIAL_EXPIRED',
+      error: 'Your free trial has ended. Buy a pack to keep going.',
+    })
   }
 
   // ── Block pending-payment accounts ────────────────────────────────────────
