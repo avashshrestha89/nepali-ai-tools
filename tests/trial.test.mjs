@@ -220,3 +220,22 @@ test('isTrialExpired is false for a live trial and for any non-trial plan', () =
   assert.equal(isTrialExpired({ plan: 'starter', trialExpiresAt: '2026-11-01T00:00:00Z', trialExpired: true }, NOW), false)
   assert.equal(isTrialExpired({}, NOW), false)
 })
+
+// ── purchase handling (Review Focus 2) ──────────────────────────────────────
+test('clearTrialOnPurchase moves plan trial to starter so any purchase leaves the trial', () => {
+  const out = clearTrialOnPurchase({ plan: 'trial', credits: 90 + 35000, trialExpiresAt: 'x' })
+  assert.equal(out.plan, 'starter')
+})
+
+test('clearTrialOnPurchase keeps a higher plan and a missing plan as they are', () => {
+  assert.equal(clearTrialOnPurchase({ plan: 'creator', credits: 1 }).plan, 'creator')
+  assert.equal('plan' in clearTrialOnPurchase({ credits: 1 }), false)
+})
+
+test('after a purchase the old trial expiry can never zero the credits', () => {
+  const bought = clearTrialOnPurchase({ plan: 'trial', credits: 8090, trialExpiresAt: '2026-11-01T00:00:00Z' })
+  const later = applyTrialExpiry(bought, new Date('2026-12-30T00:00:00Z'))
+  assert.equal(later.credits, 8090)
+  assert.equal(trialBlocksFeature(bought), false)
+  assert.equal(isTrialExpired(bought, new Date('2026-12-30T00:00:00Z')), false)
+})
