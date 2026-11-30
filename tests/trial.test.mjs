@@ -4,8 +4,9 @@ import assert from 'node:assert/strict'
 import {
   TRIAL_CREDITS, TRIAL_DAYS, TRIAL_IP_DAILY_MAX, TRIAL_DAILY_MAX,
   canonicalEmail, isTrialEligible, applyTrialExpiry, trialBlocksFeature, clearTrialOnPurchase,
-  maybeGrantTrial, resolveTrialState, isTrialExpired,
+  maybeGrantTrial, resolveTrialState, isTrialExpired, TRIAL_FEATURE_BLOCKED_MESSAGE,
 } from '../lib/trial.js'
+import { canUseVoiceChanger } from '../lib/voiceChanger.js'
 import { createFakeRedis, createBrokenRedis } from './helpers/fakeRedis.mjs'
 
 const fresh = () => ({ email: 'a@x.com', credits: 0, isPendingPayment: true, tier: 'free' })
@@ -238,4 +239,16 @@ test('after a purchase the old trial expiry can never zero the credits', () => {
   assert.equal(later.credits, 8090)
   assert.equal(trialBlocksFeature(bought), false)
   assert.equal(isTrialExpired(bought, new Date('2026-12-30T00:00:00Z')), false)
+})
+
+// ── feature restrictions ────────────────────────────────────────────────────
+test('trial users cannot use the Voice Changer, paid creator and founders still can', () => {
+  assert.equal(canUseVoiceChanger({ plan: 'trial', isPendingPayment: false }), false)
+  assert.equal(canUseVoiceChanger({ plan: 'creator', isPendingPayment: false }), true)
+  assert.equal(canUseVoiceChanger({ plan: 'founders', isPendingPayment: false }), true)
+})
+
+test('the blocked-feature message is plain copy without an em dash', () => {
+  assert.match(TRIAL_FEATURE_BLOCKED_MESSAGE, /trial/i)
+  assert.equal(TRIAL_FEATURE_BLOCKED_MESSAGE.includes('\u2014'), false)
 })

@@ -1,3 +1,4 @@
+import { trialBlocksFeature, TRIAL_FEATURE_BLOCKED_MESSAGE } from '../../lib/trial'
 import { Redis } from '@upstash/redis'
 import { stripTags, wordsOnly, AUTO_TAGS } from '../../lib/tags'
 
@@ -51,6 +52,7 @@ export default async function handler(req, res) {
   }
   if (!user) return res.status(401).json({ error: 'Account not found.' })
   if (user.isPendingPayment) return res.status(403).json({ error: 'Your account is pending activation.' })
+  if (trialBlocksFeature(user)) return res.status(403).json({ error: TRIAL_FEATURE_BLOCKED_MESSAGE })
 
   // Daily limit. Per-user override: user.autoTagLimit. Otherwise Starter 5, Creator 20, Founders 50 (unknown plan counts as Starter).
   const plan = user.isFounder ? 'founders' : (DAILY_LIMITS[user.plan] ? user.plan : 'starter')

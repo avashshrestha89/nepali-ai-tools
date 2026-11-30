@@ -1,5 +1,5 @@
 import { Redis } from '@upstash/redis'
-import { isTrialExpired } from '../../../lib/trial'
+import { isTrialExpired, trialBlocksFeature, TRIAL_FEATURE_BLOCKED_MESSAGE } from '../../../lib/trial'
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
@@ -36,6 +36,11 @@ const raw = await redis.get(`user:${email}`)
 
     if (isTrialExpired(user)) {
       return res.status(403).json({ error: 'Your free trial has ended. Buy a pack to keep going.', code: 'TRIAL_EXPIRED' })
+    }
+
+    // Trial credits are for standard voiceover only.
+    if (type !== 'voiceover' && trialBlocksFeature(user)) {
+      return res.status(403).json({ error: TRIAL_FEATURE_BLOCKED_MESSAGE, code: 'TRIAL_FEATURE_BLOCKED' })
     }
 
     // ── VOICEOVER ──
