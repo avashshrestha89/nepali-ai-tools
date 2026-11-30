@@ -280,7 +280,7 @@ export default function NepaliTextToSpeech() {
                   "@type": "Offer",
                   "price": "499",
                   "priceCurrency": "NPR",
-                  "description": "Starter Pack — 2,500 Swor Credits"
+                  "description": "Starter Pack, 8,000 credits"
                 },
                 "creator": {
                   "@type": "Organization",

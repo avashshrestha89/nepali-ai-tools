@@ -85,7 +85,7 @@ const schemaData = {
       "@id": "https://meroadai.com/reviews/#product",
       "name": "Swor AI - Nepali AI Voiceover Platform",
       "description": "Nepal's first AI-powered Nepali text-to-speech voiceover platform with 30 natural voices.",
-      "brand": { "@type": "Brand", "name": "MeroAD.ai" },
+      "brand": { "@type": "Brand", "name": "Swor AI" },
       "aggregateRating": {
         "@type": "AggregateRating",
         "ratingValue": "5.0",
@@ -296,7 +296,7 @@ export default function Reviews() {
       {/* REVIEWS GRID */}
       <section style={{padding:'48px 24px',maxWidth:1100,margin:'0 auto'}}>
         <h2 style={{fontFamily:'Sora,sans-serif',fontSize:'clamp(20px,2.5vw,28px)',fontWeight:800,marginBottom:32,textAlign:'center'}}>
-          Verified MeroAD.ai Reviews from Creators & Businesses
+          Verified Swor AI Reviews from Creators & Businesses
         </h2>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(320px,1fr))',gap:20}}>
           {filtered.map((r, i) => (
