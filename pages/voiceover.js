@@ -530,6 +530,21 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
     }
   })
 
+  // GA: free trial funnel. trial_started once per grant, trial_exhausted once per browser session.
+  const trialJustGranted = !!(session && session.trialJustGranted)
+  useEffect(() => {
+    if (trialJustGranted) track('trial_started', { credits: session.credits || 0 })
+  }, [trialJustGranted])
+  const trialOut = !!(session && session.isTrial && (session.credits || 0) === 0)
+  useEffect(() => {
+    if (!trialOut) return
+    try {
+      if (sessionStorage.getItem('swor_trial_exhausted')) return
+      sessionStorage.setItem('swor_trial_exhausted', '1')
+    } catch {}
+    track('trial_exhausted', { expired: !!session.trialExpired })
+  }, [trialOut])
+
   function formatDate(iso) {
     const d = new Date(iso)
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })

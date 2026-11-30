@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {
   TRIAL_CREDITS, TRIAL_DAYS, TRIAL_IP_DAILY_MAX, TRIAL_DAILY_MAX,
   canonicalEmail, isTrialEligible, applyTrialExpiry, trialBlocksFeature, clearTrialOnPurchase,
-  maybeGrantTrial, resolveTrialState, isTrialExpired, TRIAL_FEATURE_BLOCKED_MESSAGE,
+  maybeGrantTrial, resolveTrialState, isTrialExpired, TRIAL_FEATURE_BLOCKED_MESSAGE, trialExportFields,
 } from '../lib/trial.js'
 import { canUseVoiceChanger } from '../lib/voiceChanger.js'
 import { createFakeRedis, createBrokenRedis } from './helpers/fakeRedis.mjs'
@@ -251,4 +251,17 @@ test('trial users cannot use the Voice Changer, paid creator and founders still 
 test('the blocked-feature message is plain copy without an em dash', () => {
   assert.match(TRIAL_FEATURE_BLOCKED_MESSAGE, /trial/i)
   assert.equal(TRIAL_FEATURE_BLOCKED_MESSAGE.includes('\u2014'), false)
+})
+
+// ── admin export columns ────────────────────────────────────────────────────
+test('trialExportFields reports a granted trial with its expiry day', () => {
+  assert.deepEqual(
+    trialExportFields({ trialGranted: true, trialExpiresAt: '2026-12-07T10:00:00.000Z' }),
+    { trial_granted: 'yes', trial_expires: '2026-12-07' },
+  )
+})
+
+test('trialExportFields is no and empty for a user who never had a trial or after purchase cleared expiry', () => {
+  assert.deepEqual(trialExportFields({}), { trial_granted: 'no', trial_expires: '' })
+  assert.deepEqual(trialExportFields({ trialGranted: true }), { trial_granted: 'yes', trial_expires: '' })
 })

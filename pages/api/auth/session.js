@@ -66,6 +66,7 @@ return res.status(200).json({
       trialExpiresAt: user.trialExpiresAt || null,
       trialExpired: user.trialExpired || false,
       trialUnavailable: trial.unavailable,
+      trialJustGranted: trial.granted,
     })
   } catch (error) {
     console.error('Session error:', error)
