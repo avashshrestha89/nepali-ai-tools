@@ -466,15 +466,10 @@ const filtered = ALL_VOICES.filter(v => {
 
     <div style={{display:'flex',flexDirection:isMobile?'column':'row',gap:24,alignItems:'stretch'}}>
 
-     {/* LEFT — Vertical scrolling reviews */}
-<div style={{flex:1,height:500,overflow:'hidden',position:'relative',maskImage:'linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',WebkitMaskImage:'linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)'}}>
-  <div id="review-scroll-container" style={{display:'flex',flexDirection:'column',gap:16,position:'absolute',top:0,left:0,right:0}}>
+     {/* LEFT — Reviews (static list, each review shown once) */}
+<div style={{flex:1,maxHeight:isMobile?'none':500,overflowY:isMobile?'visible':'auto'}}>
+  <div style={{display:'flex',flexDirection:'column',gap:16}}>
     {[
-      { name:'Sujan Karmacharya', text:'I love this Swor AI platform so much. It makes our work easier and convenient. I have also suggested this to my friends!', color:'#DC143C' },
-      { name:'Birendra Chaudhary', text:'Voiceover garna ko lagi yo AI Swor dherai ramro chha. Ajasamma maile dekheko euta matra yesto app ho, jasko voice tone dherai ramro ra gunasthariya chha.', color:'#2E7D32' },
-      { name:'Adopt a Dog Nepal', text:'नेपाली भाषामा यति स्वाभाविक, स्पष्ट र भावना व्यक्त गर्न सक्ने AI आवाज मैले पहिले कहिल्यै प्रयोग गरेको थिएन। स्वर AI एउटा हुनै पर्ने टुल हो!', color:'#FF6B8A' },
-      { name:'Nabin • Digital Marketer', text:'Swor AI prayog garna thalepachi mero ad ko conversion rate hwattai badheko chha. Nepal ka pratyek marketers ka lagi euta anibarya tool ho!', color:'#FF9500' },
-      { name:'Sonam • Content Creator', text:'Swor AI le mero kaam dherai sahaj banaidiyeko chha. 30 bhanda badhi Nepali AI aawajharu yati natural suninchhan ki audience le pharak nai chhutyauna sakdainan!', color:'#7B2FBE' },
       { name:'Sujan Karmacharya', text:'I love this Swor AI platform so much. It makes our work easier and convenient. I have also suggested this to my friends!', color:'#DC143C' },
       { name:'Birendra Chaudhary', text:'Voiceover garna ko lagi yo AI Swor dherai ramro chha. Ajasamma maile dekheko euta matra yesto app ho, jasko voice tone dherai ramro ra gunasthariya chha.', color:'#2E7D32' },
       { name:'Adopt a Dog Nepal', text:'नेपाली भाषामा यति स्वाभाविक, स्पष्ट र भावना व्यक्त गर्न सक्ने AI आवाज मैले पहिले कहिल्यै प्रयोग गरेको थिएन। स्वर AI एउटा हुनै पर्ने टुल हो!', color:'#FF6B8A' },
@@ -491,15 +486,6 @@ const filtered = ALL_VOICES.filter(v => {
       </div>
     ))}
   </div>
-  <style>{`
-    @keyframes reviewScroll {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(-50%); }
-    }
-    #review-scroll-container {
-      animation: reviewScroll 20s linear infinite;
-    }
-  `}</style>
 </div>
 
 {/* RIGHT — Video review */}
@@ -869,9 +855,6 @@ const filtered = ALL_VOICES.filter(v => {
   </div>
 </div>
 
-<div style={{background:'linear-gradient(135deg,rgba(220,20,60,.08),rgba(255,149,0,.08))',border:'1.5px solid rgba(220,20,60,.25)',borderRadius:12,padding:'10px 14px',marginTop:0,marginBottom:16,textAlign:'center',fontSize:13,lineHeight:1.5,color:'#1d1d1f'}}>
-  🎉 <strong>Dashain-Tihar offer:</strong> send code <strong style={{color:'#DC143C'}}>DASHAIN-TIHAR-2026</strong> on WhatsApp for <strong>+2,000 / +5,000 / +8,000 bonus credits</strong> on Starter / Creator / Founders. Limited time.
-</div>
  {/* ── 3-COLUMN PRICING GRID ── */}
 <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'repeat(3,1fr)',gap:16,marginBottom:20,alignItems:'start'}}>
 
@@ -1246,13 +1229,13 @@ const filtered = ALL_VOICES.filter(v => {
           {founderLang==='en' ? (
           <div style={{fontSize:14,color:'#1d1d1f',lineHeight:1.85}}>
             <p style={{margin:'0 0 14px'}}>नमस्ते, I&apos;m Avash Shrestha. You might already know me from Adopt a Dog Nepal or <a href="https://hamropets.com" target="_blank" rel="noopener noreferrer" style={{color:'#DC143C',fontWeight:600,textDecoration:'none'}}>HamroPets.com</a> — which I have operated publicly in Nepal since 2018, rehoming 1,000+ pets and serving 90,000+ community members.</p>
-            <p style={{margin:'0 0 14px'}}>I built Swor AI because I know how frustrating and expensive it is for Nepali creators to get clean, professional audio. Before this, I spent 12+ years in financial services across the US and Nepal — including at Wells Fargo Silicon Valley — holding <strong>FINRA Series 6 and 66 licenses</strong>, US-regulated credentials that are publicly verifiable.</p>
+            <p style={{margin:'0 0 14px'}}>I built Swor AI because I know how frustrating and expensive it is for Nepali creators to get clean, professional audio. Before this, I spent about 8 years in banking in Nepal and the US, including 6 years at <strong>Wells Fargo Silicon Valley</strong>, then led compliance systems projects in pharma and tech.</p>
             <p style={{margin:'0 0 20px'}}>Swor AI is not an anonymous foreign site. It operates legally and locally right here in Kathmandu—every eSewa and Khalti payment is personally backed by me, your credits never expire, and I am directly available on WhatsApp. In 2015, I also organized a fundraiser that raised <strong>USD 28,000 for Nepal earthquake victims</strong> — <a href="https://dailyvoice.com/article/university-of-bridgeport-students-take-a-lunch-break-to-help-nepal/" target="_blank" rel="noopener noreferrer" style={{color:'#DC143C',textDecoration:'none'}}>covered by the Daily Voice, Bridgeport CT</a>.</p>
           </div>
         ) : (
           <div style={{fontSize:14,color:'#1d1d1f',lineHeight:1.85}}>
             <p style={{margin:'0 0 14px'}}>नमस्ते, म Avash Shrestha हुँ। तपाईंले मलाई Adopt a Dog Nepal वा <a href="https://hamropets.com" target="_blank" rel="noopener noreferrer" style={{color:'#DC143C',fontWeight:600,textDecoration:'none'}}>HamroPets.com</a> बाट चिन्नुहुन्छ होला — जुन मैले २०१८ देखि नेपालमा सार्वजनिक रूपमा सञ्चालन गर्दै आएको छु, १,०००+ जनावरहरूलाई घर दिँदै र ९०,०००+ समुदाय सदस्यहरूको सेवा गर्दै।</p>
-            <p style={{margin:'0 0 14px'}}>मैले Swor AI यसलिए बनाएँ किनभने नेपाली क्रिएटरहरूका लागि सफा, व्यावसायिक अडियो पाउन कति महँगो र झञ्झटिलो छ भन्ने मलाई राम्ररी थाहा छ। यसभन्दा पहिले, मैले अमेरिका र नेपालमा — Wells Fargo Silicon Valley सहित — वित्तीय सेवाहरूमा १२+ वर्ष बिताएँ, जहाँ मैले <strong>FINRA Series 6 र 66 लाइसेन्सहरू</strong> प्राप्त गरेँ।</p>
+            <p style={{margin:'0 0 14px'}}>मैले Swor AI यसलिए बनाएँ किनभने नेपाली क्रिएटरहरूका लागि सफा, व्यावसायिक अडियो पाउन कति महँगो र झञ्झटिलो छ भन्ने मलाई राम्ररी थाहा छ। यसभन्दा पहिले, मैले नेपाल र अमेरिकामा करिब ८ वर्ष बैंकिङमा काम गरेँ, जसमध्ये ६ वर्ष <strong>Wells Fargo Silicon Valley</strong> मा। त्यसपछि फार्मा र टेक क्षेत्रमा कम्प्लायन्स सिस्टम प्रोजेक्टहरूको नेतृत्व गरेँ।</p>
             <p style={{margin:'0 0 20px'}}>Swor AI कुनै अज्ञात विदेशी साइट होइन। यो काठमाडौंबाट कानुनी रूपमा सञ्चालित छ — प्रत्येक eSewa र Khalti भुक्तानी मेरो व्यक्तिगत जिम्मेवारीमा छ, तपाईंको क्रेडिट कहिल्यै एक्सपायर हुँदैन, र म WhatsApp मा सिधै उपलब्ध छु। २०१५ मा मैले नेपाल भूकम्प पीडितहरूका लागि <strong>USD २८,०००</strong> उठाएँ — <a href="https://dailyvoice.com/article/university-of-bridgeport-students-take-a-lunch-break-to-help-nepal/" target="_blank" rel="noopener noreferrer" style={{color:'#DC143C',textDecoration:'none'}}>Daily Voice, Bridgeport CT ले कभर गरेको</a>।</p>
           </div>
         )}
@@ -1261,13 +1244,13 @@ const filtered = ALL_VOICES.filter(v => {
         <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
           {(founderLang==='en'?[
             {e:'🏦', t:'Wells Fargo Silicon Valley · Financial Professional'},
-            {e:'🎓', t:'MBA — California University, USA'},
+            {e:'🎓', t:'MBA · California Intercontinental University'},
             {e:'🐾', t:'ADAN founder since April 2018'},
             {e:'🌐', t:'HamroPets.com — publicly verifiable'},
             {e:'📍', t:'Kathmandu, Nepal'},
           ]:[
-            {e:'🏦', t:'FINRA Series 6 & 66 — अमेरिकी नियामक'},
-            {e:'🎓', t:'MBA — California University, USA'},
+            {e:'🏦', t:'Wells Fargo Silicon Valley · वित्तीय पेशेवर'},
+            {e:'🎓', t:'MBA · California Intercontinental University'},
             {e:'🐾', t:'ADAN संस्थापक — अप्रिल २०१८'},
             {e:'🌐', t:'HamroPets.com — सार्वजनिक प्रमाण'},
             {e:'📍', t:'काठमाडौं, नेपाल'},
