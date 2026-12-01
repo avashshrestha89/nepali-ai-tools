@@ -260,16 +260,21 @@ const filtered = ALL_VOICES.filter(v => {
         @keyframes swReady{0%,50%{opacity:0}58%,92%{opacity:1}100%{opacity:0}}
         @keyframes swDot{0%,100%{opacity:1}50%{opacity:.35}}
         @keyframes swWave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
-        @keyframes swWord{0%,30%,100%{color:#fff}6%,22%{color:#FFD60A}}
-        @keyframes swKen{from{transform:scale(1)}to{transform:scale(1.18)}}
         .sw-bar{transform-origin:left center;animation:swBar 6s ease-in-out infinite}
         .sw-ready{animation:swReady 6s ease-in-out infinite}
         .sw-dot{animation:swDot 1.2s ease-in-out infinite}
+        @keyframes swLayer{0%{opacity:0}3%,43%{opacity:1}49%,100%{opacity:0}}
+        @keyframes swPop{0%,2%{opacity:0;transform:translateY(8px) scale(.85)}5%{opacity:1;transform:translateY(0) scale(1.12)}8%,40%{opacity:1;transform:translateY(0) scale(1)}44%,100%{opacity:0;transform:translateY(0) scale(1)}}
+        @keyframes swPlay{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+        @keyframes swPan{from{transform:scale(1.02) translateX(0)}to{transform:scale(1.16) translateX(-4%)}}
+        .sw-layer{animation:swLayer 8s ease-in-out infinite backwards}
+        .sw-layer-b{animation-delay:4s}
+        .sw-w{display:inline-block;margin:0 2px;animation:swPop 8s ease-out infinite backwards}
+        .sw-play{animation:swPlay 8s linear infinite}
+        .sw-pan{animation:swPan 8s ease-in-out infinite alternate}
         .sw-wave{transform-origin:center bottom;animation:swWave 1.1s ease-in-out infinite}
-        .sw-word{animation:swWord 5s linear infinite}
-        .sw-ken{animation:swKen 8s ease-in-out infinite alternate}
         @media (prefers-reduced-motion:reduce){
-          .sw-bar,.sw-ready,.sw-dot,.sw-wave,.sw-word,.sw-ken{animation:none!important}
+          .sw-bar,.sw-ready,.sw-dot,.sw-wave,.sw-layer,.sw-w,.sw-play,.sw-pan{animation:none!important}
         }
 
         .faq-q{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;cursor:pointer;list-style:none}
@@ -683,15 +688,41 @@ const filtered = ALL_VOICES.filter(v => {
             <div className="feature-card">
               <div style={{width:52,height:52,borderRadius:14,background:'linear-gradient(135deg,#007AFF,#00C7FF)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,marginBottom:20}}>📝</div>
               <div style={{background:'#1d1d1f',borderRadius:12,padding:12,marginBottom:20}}>
-                <div style={{background:'#000',borderRadius:8,aspectRatio:'16/9',display:'flex',alignItems:'flex-end',padding:'8px',position:'relative',overflow:'hidden'}}>
-                  <div style={{position:'absolute',inset:0,background:'linear-gradient(135deg,#1a1a2e,#16213e)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}}><span className="sw-ken" style={{display:'inline-block'}}>🏔️</span></div>
-                  <div style={{position:'relative',zIndex:1,width:'100%',textAlign:'center',padding:'4px 8px',background:'rgba(0,0,0,.65)',borderRadius:4}}>
-                    <div style={{fontSize:10,color:'#fff',fontWeight:600}}>
-                      {['नमस्ते,','यो','हाम्रो','नयाँ','भिडियो','हो'].map((w,i)=>(
-                        <span key={i} className="sw-word" style={{color:'#fff',animationDelay:`${i*0.5}s`}}>{w}{i<5?' ':''}</span>
-                      ))}
+                <div style={{position:'relative',aspectRatio:'16/9',borderRadius:8,overflow:'hidden',background:'linear-gradient(180deg,#141b3d,#3a2a5c 60%,#7a3b5e)'}}>
+                  <div className="sw-pan" style={{position:'absolute',inset:0}}>
+                    <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%'}}>
+                      <circle cx="236" cy="62" r="16" fill="#FFD9A0" opacity=".9" />
+                      <polygon points="0,180 0,120 60,70 105,115 150,55 215,125 262,90 320,135 320,180" fill="#2b2650" />
+                      <polygon points="0,180 0,150 70,108 120,148 180,100 250,152 320,120 320,180" fill="#1a1838" />
+                    </svg>
+                  </div>
+                  <div className="sw-layer" style={{position:'absolute',left:0,right:0,bottom:10,textAlign:'center',opacity:1}}>
+                    <div style={{background:'rgba(0,0,0,.72)',borderRadius:6,padding:'4px 8px',fontSize:13,fontWeight:700,color:'#fff',lineHeight:1.5,display:'inline-block'}}>
+                      {['नमस्ते,','यो','हाम्रो','नयाँ','भिडियो','हो'].map((w,i)=>(<span key={i} className="sw-w" style={{animationDelay:`${i*0.35}s`}}>{w}</span>))}
                     </div>
                   </div>
+                  <div className="sw-layer sw-layer-b" style={{position:'absolute',left:0,right:0,bottom:10,textAlign:'center',opacity:0}}>
+                    <div style={{background:'rgba(0,0,0,.72)',borderRadius:6,padding:'4px 8px',fontSize:13,fontWeight:700,color:'#fff',lineHeight:1.5,display:'inline-block'}}>
+                      {['Namaste,','yo','hamro','nayan','video','ho'].map((w,i)=>(<span key={i} className="sw-w" style={{animationDelay:`${4+i*0.35}s`}}>{w}</span>))}
+                    </div>
+                  </div>
+                </div>
+                <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginTop:10,gap:8}}>
+                  <span style={{fontSize:10,color:'rgba(255,255,255,.55)',fontWeight:600}}>Export</span>
+                  <div style={{display:'flex',gap:6}}>
+                    <span style={{position:'relative',overflow:'hidden',fontSize:10,fontWeight:700,padding:'3px 9px',borderRadius:10,color:'#fff',border:'1px solid rgba(255,255,255,.25)'}}>
+                      <span className="sw-layer" style={{position:'absolute',inset:0,background:'#DC143C',opacity:1}} />
+                      <span style={{position:'relative'}}>देवनागरी</span>
+                    </span>
+                    <span style={{position:'relative',overflow:'hidden',fontSize:10,fontWeight:700,padding:'3px 9px',borderRadius:10,color:'#fff',border:'1px solid rgba(255,255,255,.25)'}}>
+                      <span className="sw-layer sw-layer-b" style={{position:'absolute',inset:0,background:'#DC143C',opacity:0}} />
+                      <span style={{position:'relative'}}>Roman</span>
+                    </span>
+                  </div>
+                </div>
+                <div style={{position:'relative',height:30,marginTop:8,borderRadius:6,overflow:'hidden',background:'rgba(255,255,255,.06)',display:'flex',alignItems:'center',gap:3,padding:'0 6px'}}>
+                  {[8,14,10,18,12,20,9,16,22,11,17,13,19,10,15,21,12,18,9,14].map((h,i)=>(<div key={i} style={{flex:1,height:h,borderRadius:2,background:'rgba(255,255,255,.35)'}} />))}
+                  <div className="sw-play" style={{position:'absolute',inset:0,background:'rgba(255,107,138,.22)',borderRight:'2px solid #FF6B8A',transform:'translateX(-45%)'}} />
                 </div>
               </div>
               <h3 style={{fontFamily:'Sora,sans-serif',fontSize:20,fontWeight:700,marginBottom:10}}>Accurate Nepali subtitles</h3>
