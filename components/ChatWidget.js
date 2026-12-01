@@ -58,6 +58,21 @@ export default function ChatWidget() {
     endRef.current?.scrollIntoView({ block: 'end' })
   }, [messages, open, sending])
 
+  // Step out of the way while the editorial banner is on screen, so it never covers a card.
+  const [tucked, setTucked] = useState(false)
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined
+    setTucked(false)
+    let io
+    const t = setTimeout(() => {
+      const el = document.querySelector('[data-editorial-banner]')
+      if (!el) return
+      io = new IntersectionObserver(([e]) => setTucked(e.isIntersecting), { threshold: 0.15 })
+      io.observe(el)
+    }, 300)
+    return () => { clearTimeout(t); if (io) io.disconnect() }
+  }, [router.asPath])
+
   if (HIDE_ON.includes(router.pathname)) return null
 
   function openChat() {
@@ -95,11 +110,20 @@ export default function ChatWidget() {
   return (
     <>
       {!open && (
-        <button onClick={openChat} aria-label="Open help chat"
-          style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 9000, background: '#DC143C', color: '#fff', border: 'none',
-            borderRadius: 999, padding: '12px 16px', fontSize: 14, fontWeight: 800, cursor: 'pointer',
-            boxShadow: '0 6px 20px rgba(220,20,60,.4)', fontFamily: 'inherit' }}>
-          💬 Help · मद्दत
+        <button onClick={openChat} aria-label="Open help chat" className={`sw-help${tucked ? ' tucked' : ''}`}
+          aria-hidden={tucked ? 'true' : undefined} tabIndex={tucked ? -1 : undefined}>
+          <span aria-hidden="true">💬</span><span className="sw-help-label">Help · मद्दत</span>
+          <style jsx>{`
+            .sw-help{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9000;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+              background:#DC143C;color:#fff;border:none;border-radius:999px;padding:12px 16px;font:800 14px/1 inherit;font-family:inherit;cursor:pointer;
+              box-shadow:0 6px 20px rgba(220,20,60,.35);transition:transform .3s ease,opacity .3s ease}
+            .sw-help.tucked{opacity:0;transform:translateY(24px) scale(.9);pointer-events:none}
+            @media (max-width:640px){
+              .sw-help{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:48px;height:48px;padding:0;font-size:20px}
+              .sw-help-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+            }
+            @media (prefers-reduced-motion:reduce){.sw-help{transition:none}}
+          `}</style>
         </button>
       )}
 
