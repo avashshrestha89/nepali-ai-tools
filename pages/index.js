@@ -255,6 +255,28 @@ const filtered = ALL_VOICES.filter(v => {
         .email-input::placeholder{color:rgba(255,255,255,.35)}
         .feature-card{background:#f8f8f8;border-radius:20px;padding:32px 28px;transition:all .25s}
         .feature-card:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,.08)}
+
+        @keyframes swBar{0%{transform:scaleX(0)}55%,100%{transform:scaleX(1)}}
+        @keyframes swReady{0%,50%{opacity:0}58%,92%{opacity:1}100%{opacity:0}}
+        @keyframes swDot{0%,100%{opacity:1}50%{opacity:.35}}
+        @keyframes swWave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+        @keyframes swWord{0%,30%,100%{color:#fff}6%,22%{color:#FFD60A}}
+        @keyframes swKen{from{transform:scale(1)}to{transform:scale(1.18)}}
+        .sw-bar{transform-origin:left center;animation:swBar 6s ease-in-out infinite}
+        .sw-ready{animation:swReady 6s ease-in-out infinite}
+        .sw-dot{animation:swDot 1.2s ease-in-out infinite}
+        .sw-wave{transform-origin:center bottom;animation:swWave 1.1s ease-in-out infinite}
+        .sw-word{animation:swWord 5s linear infinite}
+        .sw-ken{animation:swKen 8s ease-in-out infinite alternate}
+        @media (prefers-reduced-motion:reduce){
+          .sw-bar,.sw-ready,.sw-dot,.sw-wave,.sw-word,.sw-ken{animation:none!important}
+        }
+
+        .faq-q{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;cursor:pointer;list-style:none}
+        .faq-q::-webkit-details-marker{display:none}
+        .faq-q:focus-visible{outline:2px solid #DC143C;outline-offset:2px;border-radius:6px}
+        .faq-plus{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:#f5f5f7;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#DC143C;transition:transform .2s}
+        details[open] .faq-plus{transform:rotate(45deg)}
       `}</style>
 
       <div id="gt_element" />
@@ -629,12 +651,14 @@ const filtered = ALL_VOICES.filter(v => {
               <div style={{width:52,height:52,borderRadius:14,background:'linear-gradient(135deg,#FF8C42,#FFB347)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,marginBottom:20}}>⏱</div>
               <div style={{background:'#fff',borderRadius:12,padding:16,marginBottom:20,border:'1px solid #e8e8ed'}}>
                 <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:10}}>
-                  <div style={{width:8,height:8,borderRadius:'50%',background:'#34C759'}} />
+                  <div className="sw-dot" style={{width:8,height:8,borderRadius:'50%',background:'#34C759'}} />
                   <div style={{fontSize:11,color:'#999'}}>Generating Nepali voiceover...</div>
                 </div>
-                <div style={{height:6,background:'linear-gradient(90deg,#DC143C,#FF6B8A)',borderRadius:3,width:'75%',marginBottom:8}} />
+                <div style={{height:6,background:'#f0f0f3',borderRadius:3,overflow:'hidden',marginBottom:8}}>
+                  <div className="sw-bar" style={{height:6,width:'100%',background:'linear-gradient(90deg,#DC143C,#FF6B8A)',borderRadius:3,transform:'scaleX(.75)'}} />
+                </div>
                 <div style={{display:'flex',justifyContent:'space-between',fontSize:11,color:'#999'}}>
-                  <span>0:00</span><span style={{color:'#34C759',fontWeight:700}}>✓ Ready in 8s</span>
+                  <span>0:00</span><span className="sw-ready" style={{color:'#34C759',fontWeight:700}}>✓ Ready in 8s</span>
                 </div>
               </div>
               <h3 style={{fontFamily:'Sora,sans-serif',fontSize:20,fontWeight:700,marginBottom:10}}>Save 90% of your time</h3>
@@ -647,7 +671,7 @@ const filtered = ALL_VOICES.filter(v => {
                 <div style={{fontSize:12,color:'#1d1d1f',fontWeight:600,marginBottom:10}}>Priyanka — Romantic</div>
                 <div style={{display:'flex',gap:3,alignItems:'flex-end',height:28,marginBottom:8}}>
                   {[14,22,18,28,20,24,16,30,22,18,26,20,14,24,18].map((h,i)=>(
-                    <div key={i} style={{flex:1,height:h,borderRadius:2,background:i%2===0?'#DC143C':'#FF6B8A',opacity:.7}} />
+                    <div key={i} className="sw-wave" style={{flex:1,height:h,borderRadius:2,background:i%2===0?'#DC143C':'#FF6B8A',opacity:.7,animationDelay:`${(i%5)*0.14}s`}} />
                   ))}
                 </div>
                 <div style={{fontSize:11,color:'#999'}}>नमस्ते! म तपाईँको आवाज हुँ...</div>
@@ -660,9 +684,13 @@ const filtered = ALL_VOICES.filter(v => {
               <div style={{width:52,height:52,borderRadius:14,background:'linear-gradient(135deg,#007AFF,#00C7FF)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,marginBottom:20}}>📝</div>
               <div style={{background:'#1d1d1f',borderRadius:12,padding:12,marginBottom:20}}>
                 <div style={{background:'#000',borderRadius:8,aspectRatio:'16/9',display:'flex',alignItems:'flex-end',padding:'8px',position:'relative',overflow:'hidden'}}>
-                  <div style={{position:'absolute',inset:0,background:'linear-gradient(135deg,#1a1a2e,#16213e)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}}>🏔️</div>
+                  <div style={{position:'absolute',inset:0,background:'linear-gradient(135deg,#1a1a2e,#16213e)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}}><span className="sw-ken" style={{display:'inline-block'}}>🏔️</span></div>
                   <div style={{position:'relative',zIndex:1,width:'100%',textAlign:'center',padding:'4px 8px',background:'rgba(0,0,0,.65)',borderRadius:4}}>
-                    <div style={{fontSize:10,color:'#fff',fontWeight:600}}>नमस्ते, यो हाम्रो नयाँ भिडियो हो</div>
+                    <div style={{fontSize:10,color:'#fff',fontWeight:600}}>
+                      {['नमस्ते,','यो','हाम्रो','नयाँ','भिडियो','हो'].map((w,i)=>(
+                        <span key={i} className="sw-word" style={{color:'#fff',animationDelay:`${i*0.5}s`}}>{w}{i<5?' ':''}</span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -673,60 +701,6 @@ const filtered = ALL_VOICES.filter(v => {
           </div>
         </div>
       </section>
-
-
-      {/* ══ ADAN PROOF ══ */}
-<section style={{padding:isMobile?'60px 16px':'100px 48px',background:'#fff'}}>
-  <div style={{maxWidth:1100,margin:'0 auto',display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr',gap:isMobile?32:64,alignItems:'center'}}>
-    <div>
-      <div style={{fontSize:12,fontWeight:700,color:'#DC143C',letterSpacing:'0.1em',textTransform:'uppercase',marginBottom:16}}>Real world case study</div>
-      <h2 style={{fontFamily:'Sora,sans-serif',fontSize:'clamp(24px,3vw,40px)',fontWeight:800,letterSpacing:'-0.8px',marginBottom:20,lineHeight:1.15}}>
-        1,000+ Dogs Adopted.<br/>
-        <span style={{color:'#DC143C'}}>Every appeal voiced by Swor AI.</span>
-      </h2>
-      <p style={{fontSize:15,color:'#6e6e73',lineHeight:1.75,marginBottom:40,maxWidth:440}}>
-        Adopt a Dog Nepal uses Swor AI voices — primarily Priyanka and Dhurundhar — to narrate every dog adoption appeal video. Over 500 videos produced. Zero studio. Zero voice artist. Just Swor AI and a mission to save lives.
-      </p>
-      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:36}}>
-        {[
-          ['500+','Adoption videos made with Swor AI'],
-          ['1,000+','Dogs successfully adopted'],
-          ['90K+','Weekly views across social media'],
-          ['0','Studio costs — fully AI powered'],
-        ].map(([n,l])=>(
-          <div key={n} style={{background:'#f5f5f7',borderRadius:14,padding:'18px 16px'}}>
-            <div style={{fontFamily:'Sora,sans-serif',fontSize:26,fontWeight:800,color:'#DC143C',marginBottom:4}}>{n}</div>
-            <div style={{fontSize:12,color:'#999',fontWeight:500}}>{l}</div>
-          </div>
-        ))}
-      </div>
-      <div style={{background:'rgba(220,20,60,.04)',border:'1px solid rgba(220,20,60,.12)',borderRadius:14,padding:'16px 20px',marginBottom:32}}>
-        <p style={{fontSize:13,color:'#555',lineHeight:1.75,margin:0,fontStyle:'italic'}}>
-          "We produce adoption appeal videos daily for stray and rescued dogs across Nepal. Swor AI lets us create emotional, studio-quality Nepali narration in minutes — helping us reach more adopters and save more lives."
-        </p>
-        <div style={{fontSize:12,fontWeight:700,color:'#DC143C',marginTop:8}}>— Adopt a Dog Nepal · adoptadognepal.com</div>
-      </div>
-      <a href="/voiceover"><button className="btn-primary">Start creating for free →</button></a>
-    </div>
-    <div style={{position:'relative'}}>
-      <div style={{borderRadius:24,overflow:'hidden',boxShadow:'0 24px 60px rgba(0,0,0,.12)',aspectRatio:'9/16',maxWidth:360,margin:'0 auto'}}>
-        <iframe
-          src="https://www.instagram.com/p/DZppPXfz4zt/embed"
-          style={{width:'100%',height:'100%',border:'none'}}
-          allowFullScreen
-          loading="lazy"
-        />
-      </div>
-      <div style={{marginTop:12,background:'#f5f5f7',borderRadius:12,padding:'12px 16px',display:'flex',alignItems:'center',gap:10}}>
-        <div style={{width:9,height:9,borderRadius:'50%',background:'#34C759',flexShrink:0}} />
-        <div>
-          <div style={{fontSize:13,fontWeight:700,color:'#1d1d1f'}}>@adoptadognepal</div>
-          <div style={{fontSize:11,color:'#999'}}>1,000+ dogs adopted · Powered by Swor AI voices</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
 
 
       {/* ══ PRICING SECTION ══ */}
@@ -1396,7 +1370,7 @@ const filtered = ALL_VOICES.filter(v => {
   itemType="https://schema.org/FAQPage"
   style={{padding:isMobile?'60px 16px':'100px 48px',background:'#f5f5f7'}}>
   <div style={{maxWidth:900,margin:'0 auto'}}>
-    <header style={{textAlign:'center',marginBottom:48}}>
+    <header style={{textAlign:'center',marginBottom:28}}>
       <h2 style={{fontFamily:'Sora,sans-serif',fontSize:'clamp(24px,3.5vw,40px)',fontWeight:800,letterSpacing:'-1px',marginBottom:14}}>
         Frequently Asked Questions
       </h2>
@@ -1404,7 +1378,7 @@ const filtered = ALL_VOICES.filter(v => {
         Everything you need to know about Nepali text-to-speech, AI voiceovers, and pricing.
       </p>
     </header>
-    <div style={{background:'#fff',borderRadius:20,padding:isMobile?'12px 20px':'16px 36px'}}>
+    <div style={{background:'#fff',borderRadius:20,padding:isMobile?'4px 20px':'4px 36px'}}>
       {[
         {
           q:'What is Swor AI?',
@@ -1447,28 +1421,32 @@ const filtered = ALL_VOICES.filter(v => {
           a:'Swor AI eliminates the high equipment costs of condenser microphones, room acoustic treatments, and hours spent cutting out background noise and retakes. Creators can generate clean, studio-grade Nepali narration in under 10 seconds, allowing daily content publishing with zero voice fatigue.'
         },
       ].map((faq,i) => (
-        <article
+        <details
           key={i}
           itemScope
           itemProp="mainEntity"
           itemType="https://schema.org/Question"
-          style={{borderBottom:'1px solid #f0f0f0',padding:'24px 0'}}>
-          <h3
-            itemProp="name"
-            style={{fontFamily:'Sora,sans-serif',fontSize:17,fontWeight:700,color:'#1d1d1f',margin:'0 0 10px 0'}}>
-            {faq.q}
-          </h3>
+          style={{borderBottom:'1px solid #f0f0f0'}}>
+          <summary className="faq-q">
+            <h3
+              itemProp="name"
+              style={{fontFamily:'Sora,sans-serif',fontSize:17,fontWeight:700,color:'#1d1d1f',margin:0}}>
+              {faq.q}
+            </h3>
+            <span className="faq-plus" aria-hidden="true">+</span>
+          </summary>
           <div
             itemScope
             itemProp="acceptedAnswer"
-            itemType="https://schema.org/Answer">
+            itemType="https://schema.org/Answer"
+            style={{paddingBottom:22}}>
             <p
               itemProp="text"
               style={{fontSize:15,color:'#6e6e73',lineHeight:1.75,margin:0}}>
               {faq.a}
             </p>
           </div>
-        </article>
+        </details>
       ))}
     </div>
   </div>
