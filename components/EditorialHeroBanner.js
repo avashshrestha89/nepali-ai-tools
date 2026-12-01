@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import Head from 'next/head'
 
 /* ─────────────────────────────────────────────────────────────
    EDIT HERE. Swap images, copy and voices without touching the rest.
@@ -50,7 +51,9 @@ export const MAGAZINE_CARDS = [
 ]
 
 const CYCLE_MS = 6000
-const STAT_TARGET = 3.53 // Rs billion, Nepal Rastra Bank, FY 2024/25
+const STAT_TARGET = 3.53 // billion rupees (३ अर्ब ५३ करोड), Nepal Rastra Bank, FY 2024/25 (2081/82)
+const toNe = (n) => String(n).replace(/\d/g, (d) => '०१२३४५६७८९'[d])
+const fmtAmount = (v) => `रु. ${toNe(v.toFixed(2))} अर्ब`
 
 export default function EditorialHeroBanner({ cards = MAGAZINE_CARDS }) {
   const [playingId, setPlayingId] = useState(null)
@@ -186,21 +189,25 @@ export default function EditorialHeroBanner({ cards = MAGAZINE_CARDS }) {
 
   return (
     <section className={`eh ${phase}`} ref={rootRef} aria-labelledby="eh-title">
+      <Head>
+        <link rel="preload" href="/fonts/noto-sans-devanagari-devanagari-800-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/noto-sans-devanagari-devanagari-700-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </Head>
       <div className="eh-inner">
-        <div className="eh-copy">
-          <div className="eh-eyebrow rv" style={{ '--d': '0ms' }}>The creator economy</div>
-          <h2 id="eh-title" className="eh-title rv" style={{ '--d': '80ms' }}>
-            Your story deserves <span>to be heard.</span>
+        <div className="eh-copy" lang="ne">
+          <p className="eh-kick rv" style={{ '--d': '0ms' }}>के तपाईंलाई थाहा छ?</p>
+          <h2 id="eh-title" className="eh-head rv" style={{ '--d': '100ms' }}>
+            <span className="eh-main">नेपाली क्रिएटरहरूको</span>
+            <span className="eh-sub">डिजिटल कमाइ</span>
           </h2>
-          <p className="eh-ne rv" lang="ne" style={{ '--d': '160ms' }}>तपाईंको कथा, तपाईंको आवाज।</p>
-          <p className="eh-sub rv" style={{ '--d': '220ms' }}>
-            Every video starts with an idea and a voice. Nepal's creators are already turning theirs into a living.
+          <p className="eh-stat rv" ref={statRef} style={{ '--d': '200ms' }}>
+            <span className="amt" aria-label={fmtAmount(STAT_TARGET)}>
+              <span className="amt-final" aria-hidden="true">{fmtAmount(STAT_TARGET)}</span>
+              <span className="amt-live" aria-hidden="true">{fmtAmount(stat)}</span>
+            </span>
           </p>
-          <div className="eh-stat rv" ref={statRef} style={{ '--d': '300ms' }}>
-            <div className="eh-num" aria-label="Rs 3.53 billion">Rs {stat.toFixed(2)}<small> billion</small></div>
-            <div className="eh-cap">earned by Nepali creators from YouTube, TikTok and Facebook in one year.</div>
-            <div className="eh-src">Source: Nepal Rastra Bank, FY 2024/25</div>
-          </div>
+          <p className="eh-ctx rv" style={{ '--d': '300ms' }}>YouTube, TikTok र Facebook बाट</p>
+          <p className="eh-src rv" style={{ '--d': '400ms' }}>स्रोत: नेपाल राष्ट्र बैंक · आ.व. २०८१/८२</p>
         </div>
 
         <div className="eh-stage">
@@ -233,8 +240,8 @@ export default function EditorialHeroBanner({ cards = MAGAZINE_CARDS }) {
                             alt={c.imageAlt}
                             fill
                             priority={i === 0}
-                            sizes="(min-width: 900px) 245px, 72vw"
-                            style={{ objectFit: 'cover' }}
+                            sizes="(min-width: 900px) 280px, 72vw"
+                            style={{ objectFit: 'cover', objectPosition: 'center 22%' }}
                           />
                         </div>
                       ) : (
@@ -290,33 +297,49 @@ export default function EditorialHeroBanner({ cards = MAGAZINE_CARDS }) {
       </div>
       <div className="sr" aria-live="polite">{announce}</div>
 
+      <style jsx global>{`
+        @font-face{font-family:'Swor Devanagari';font-weight:500;font-style:normal;font-display:swap;src:url('/fonts/noto-sans-devanagari-devanagari-500-normal.woff2') format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B09}
+        @font-face{font-family:'Swor Devanagari';font-weight:700;font-style:normal;font-display:swap;src:url('/fonts/noto-sans-devanagari-devanagari-700-normal.woff2') format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B09}
+        @font-face{font-family:'Swor Devanagari';font-weight:800;font-style:normal;font-display:swap;src:url('/fonts/noto-sans-devanagari-devanagari-800-normal.woff2') format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B09}
+        @font-face{font-family:'Swor Devanagari';font-weight:500;font-style:normal;font-display:swap;src:url('/fonts/noto-sans-devanagari-latin-500-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+        @font-face{font-family:'Swor Devanagari';font-weight:700;font-style:normal;font-display:swap;src:url('/fonts/noto-sans-devanagari-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+        @font-face{font-family:'Swor Devanagari';font-weight:800;font-style:normal;font-display:swap;src:url('/fonts/noto-sans-devanagari-latin-800-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+        @font-face{font-family:'Swor Manrope';font-weight:700;font-style:normal;font-display:swap;src:url('/fonts/manrope-latin-700-normal.woff2') format('woff2')}
+        @font-face{font-family:'Swor Inter';font-weight:400;font-style:normal;font-display:swap;src:url('/fonts/inter-latin-400-normal.woff2') format('woff2')}
+        @font-face{font-family:'Swor Inter';font-weight:500;font-style:normal;font-display:swap;src:url('/fonts/inter-latin-500-normal.woff2') format('woff2')}
+        @font-face{font-family:'Swor Inter';font-weight:600;font-style:normal;font-display:swap;src:url('/fonts/inter-latin-600-normal.woff2') format('woff2')}
+      `}</style>
       <style jsx>{`
-        .eh{background:linear-gradient(180deg,#fff 0%,#fff5f7 100%);border-top:1px solid #f0f0f0;padding:36px 0 44px;overflow:hidden}
-        .eh-inner{max-width:1160px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:28px}
+        .eh{--ink:#17171C;--crimson:#D7193F;--mute:#62626B;--src:#6F6F78;
+          --ne:'Swor Devanagari','Noto Sans Devanagari',sans-serif;--head:'Swor Manrope',sans-serif;--body:'Swor Inter',sans-serif;
+          background:#FAF9F7;border-top:1px solid #ece9e4;padding:44px 0 52px;overflow:hidden}
+        .eh-inner{max-width:1240px;margin:0 auto;padding:0 20px;display:flex;flex-direction:column;gap:32px}
         .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-        .eh-eyebrow{display:inline-flex;background:rgba(220,20,60,.08);border:1px solid rgba(220,20,60,.2);color:#DC143C;border-radius:20px;padding:5px 14px;font:700 11px 'Sora',sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
-        .eh-title{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(28px,3.6vw,48px);line-height:1.12;letter-spacing:-1.2px;color:#1d1d1f;margin:0 0 14px}
-        .eh-title span{color:#DC143C}
-        .eh-sub{font-size:16px;line-height:1.65;color:#5a5a60;margin:0 0 22px;max-width:460px}
-        .eh-ne{font-family:'Noto Sans Devanagari','Mukta',sans-serif;font-size:20px;color:#DC143C;font-weight:700;margin:0 0 12px}
-        .eh-stat{border-left:4px solid #DC143C;padding:2px 0 2px 16px;max-width:430px}
-        .eh-num{font:800 clamp(34px,4.4vw,52px)/1 'Sora',sans-serif;letter-spacing:-1.5px;color:#1d1d1f;font-variant-numeric:tabular-nums}
-        .eh-num small{font-size:.42em;letter-spacing:0;font-weight:700;color:#6e6e73}
-        .eh-cap{font-size:14px;line-height:1.5;color:#3a3a3f;margin-top:8px}
-        .eh-src{font-size:11px;color:#8a8a90;margin-top:6px;font-weight:600;letter-spacing:.02em}
+        .eh-copy{font-family:var(--ne)}
+        .eh-copy p,.eh-copy h2{margin:0}
+        .eh-kick{font-weight:700;font-size:clamp(16px,1.5vw,18px);line-height:1.4;color:var(--crimson);margin-bottom:18px}
+        .eh-head{display:flex;flex-direction:column;gap:2px;font-weight:inherit}
+        .eh-main{font-weight:700;font-size:clamp(28px,3.2vw,42px);line-height:1.3;color:var(--ink)}
+        .eh-sub{font-weight:500;font-size:clamp(22px,2.3vw,30px);line-height:1.35;color:var(--ink)}
+        .eh-stat{margin-top:clamp(14px,2vw,24px)!important;font-weight:800;font-size:clamp(54px,5.6vw,76px);line-height:1.15;color:var(--crimson);letter-spacing:-.01em}
+        .amt{position:relative;display:inline-block}
+        .amt-final{visibility:hidden;white-space:nowrap}
+        .amt-live{position:absolute;left:0;top:0;white-space:nowrap}
+        .eh-ctx{margin-top:8px!important;font-weight:500;font-size:clamp(16px,1.5vw,19px);line-height:1.5;color:var(--mute)}
+        .eh-src{margin-top:22px!important;font-weight:400;font-size:13px;line-height:1.5;color:var(--src)}
         .play:focus-visible,.dots button:focus-visible{outline:3px solid #1d1d1f;outline-offset:3px}
 
         /* ── mobile first: copy first, covers in a snap carousel ── */
         .eh-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 16px 14px;margin:0 -16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
         .eh-track::-webkit-scrollbar{display:none}
-        .slot{flex:0 0 72%;max-width:280px;scroll-snap-align:center;position:relative}
+        .slot{flex:0 0 76%;max-width:300px;scroll-snap-align:center;position:relative}
         .dots{display:flex;justify-content:center;gap:8px;margin-top:4px}
         .dots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:#d8d8de;cursor:pointer;transition:all .25s}
-        .dots button.on{width:26px;border-radius:6px;background:#DC143C}
+        .dots button.on{width:26px;border-radius:6px;background:#D7193F}
 
                 .eh-track{--pmx:0;--pmy:0}
-        .card{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden;color:#fff;background:#111;box-shadow:0 10px 30px rgba(20,10,30,.22);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+        .card{position:relative;aspect-ratio:3/4.5;border-radius:18px;overflow:hidden;color:#fff;background:#111;box-shadow:0 10px 30px rgba(20,10,30,.22);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
         .media{position:absolute;inset:-6%;transform:translate3d(calc(var(--pmx) * -14px),calc(var(--pmy) * -10px),0);transition:transform .45s ease-out}
         .ph{position:absolute;inset:0}
         .kb{position:absolute;inset:0;animation:kb 18s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -5s)}
@@ -328,18 +351,18 @@ export default function EditorialHeroBanner({ cards = MAGAZINE_CARDS }) {
         .ph::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(180deg,#000,transparent 75%)}
         .ph-num{position:absolute;top:14%;right:-6%;font:800 150px/1 'Sora',sans-serif;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.28)}
         .ph-rule{position:absolute;left:16px;top:22%;width:44px;height:4px;border-radius:2px;background:var(--accent)}
-        .scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(8,10,25,.96) 0%,rgba(8,10,25,.82) 36%,rgba(8,10,25,.0) 72%)}
-        .mast{position:absolute;top:12px;left:var(--mx,12px);right:12px;display:inline-block;width:fit-content;max-width:calc(100% - 24px);background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:5px 11px;font:700 10px 'Sora',sans-serif;letter-spacing:.09em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-        .body{position:absolute;left:0;right:0;bottom:0;padding:16px var(--px,16px)}
-        .body h3{font:800 20px/1.15 'Sora',sans-serif;letter-spacing:-.5px;margin:0 0 8px;color:#fff}
-        .hook{font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.92);margin:0 0 4px}
-        .hook.ne{font-family:'Noto Sans Devanagari','Mukta',sans-serif;color:var(--accent);margin-bottom:12px}
-        .play{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:8px 15px;font:700 12px 'Sora',sans-serif;cursor:pointer;transition:transform .15s,background .15s}
+        .scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(8,10,25,.97) 0%,rgba(8,10,25,.9) 38%,rgba(8,10,25,.55) 56%,rgba(8,10,25,0) 72%)}
+        .mast{position:absolute;top:16px;left:22px;right:22px;width:fit-content;max-width:calc(100% - 44px);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:5px 11px;font:600 11px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .body{position:absolute;left:0;right:0;bottom:0;padding:0 22px 22px;text-align:left}
+        .body h3{font:700 clamp(22px,2vw,26px)/1.15 var(--head);letter-spacing:-.01em;margin:0 0 10px;color:#fff}
+        .hook{font:400 15px/1.45 var(--body);color:rgba(255,255,255,.92);margin:0 0 8px}
+        .hook.ne{font:500 15px/1.6 var(--ne);color:#fff;margin:0 0 16px}
+        .play{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:9px 16px;font:600 13px/1 var(--body);cursor:pointer;transition:transform .15s,background .15s}
         .play:hover{transform:scale(1.04)}
-        .is-playing .play{background:var(--accent);color:#1d1d1f;border-color:var(--accent)}
+        .is-playing .play{background:var(--accent);color:#17171C;border-color:var(--accent)}
         .ico{font-size:10px}
 
-        .wave{display:flex;align-items:flex-end;gap:3px;height:22px;margin-bottom:10px}
+        .wave{display:flex;align-items:flex-end;gap:3px;height:18px;margin-bottom:10px}
         .wave i{flex:1;max-width:6px;border-radius:3px;background:var(--accent);height:30%;animation:eq .9s ease-in-out infinite;animation-delay:calc(var(--k) * 70ms)}
         @keyframes eq{0%,100%{height:22%}50%{height:100%}}
 
@@ -349,14 +372,14 @@ export default function EditorialHeroBanner({ cards = MAGAZINE_CARDS }) {
 
         /* ── desktop: split layout, fanned overlapping covers ── */
         @media (min-width:900px){
-          .eh{padding:56px 0 64px}
-          .eh-inner{flex-direction:row;align-items:center;gap:32px;padding:0 48px}
-          .eh-copy{flex:0 0 38%}
+          .eh{padding:64px 0 72px}
+          .eh-inner{flex-direction:row;align-items:center;gap:40px;padding:0 40px}
+          .eh-copy{flex:0 0 36%}
           .eh-stage{flex:1;min-width:0}
           .eh-track{overflow:visible;scroll-snap-type:none;justify-content:center;padding:40px 0;margin:0}
-          .slot{flex:0 0 auto;width:clamp(190px,17.5vw,245px);max-width:none}
-          .slot + .slot{margin-left:-16px}
-          .slot{--px:30px;--mx:30px;z-index:1;perspective:900px;animation-duration:.95s}
+          .slot{flex:0 0 auto;width:clamp(212px,20vw,272px);max-width:none}
+          .slot + .slot{margin-left:-6px}
+          .slot{z-index:1;perspective:900px;animation-duration:.95s}
           .slot:nth-child(1){--r:-3.5deg;--y:26px;--fx:-170px;--fy:30px;--fr:-12deg;--fs:.9}
           .slot:nth-child(2){--r:0deg;--y:-14px;z-index:2;--fx:0px;--fy:110px;--fr:0deg;--fs:.92}
           .slot:nth-child(3){--r:3.5deg;--y:34px;--fx:170px;--fy:30px;--fr:12deg;--fs:.9}
