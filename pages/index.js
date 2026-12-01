@@ -258,18 +258,20 @@ const filtered = ALL_VOICES.filter(v => {
 
         @keyframes swBar{0%{transform:scaleX(0)}55%,100%{transform:scaleX(1)}}
         @keyframes swReady{0%,50%{opacity:0}58%,92%{opacity:1}100%{opacity:0}}
+        @keyframes swReveal{0%{clip-path:inset(0 100% 0 0)}60%,88%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
+        @keyframes swTime{0%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}
+        @keyframes swKen{from{transform:scale(1)}to{transform:scale(1.18)}}
         @keyframes swDot{0%,100%{opacity:1}50%{opacity:.35}}
         @keyframes swWave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
-        @keyframes swWord{0%,30%,100%{color:#fff}6%,22%{color:#FFD60A}}
-        @keyframes swKen{from{transform:scale(1)}to{transform:scale(1.18)}}
         .sw-bar{transform-origin:left center;animation:swBar 6s ease-in-out infinite}
         .sw-ready{animation:swReady 6s ease-in-out infinite}
         .sw-dot{animation:swDot 1.2s ease-in-out infinite}
         .sw-wave{transform-origin:center bottom;animation:swWave 1.1s ease-in-out infinite}
-        .sw-word{animation:swWord 5s linear infinite}
-        .sw-ken{animation:swKen 8s ease-in-out infinite alternate}
+        .sw-reveal{animation:swReveal 5s steps(6,end) infinite}
+        .sw-time{transform-origin:left center;animation:swTime 5s linear infinite}
+        .sw-ken{animation:swKen 4s ease-in-out infinite alternate}
         @media (prefers-reduced-motion:reduce){
-          .sw-bar,.sw-ready,.sw-dot,.sw-wave,.sw-word,.sw-ken{animation:none!important}
+          .sw-bar,.sw-ready,.sw-dot,.sw-wave,.sw-reveal,.sw-time,.sw-ken{animation:none!important}
         }
 
         .faq-q{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;cursor:pointer;list-style:none}
@@ -686,12 +688,11 @@ const filtered = ALL_VOICES.filter(v => {
                 <div style={{background:'#000',borderRadius:8,aspectRatio:'16/9',display:'flex',alignItems:'flex-end',padding:'8px',position:'relative',overflow:'hidden'}}>
                   <div style={{position:'absolute',inset:0,background:'linear-gradient(135deg,#1a1a2e,#16213e)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:20}}><span className="sw-ken" style={{display:'inline-block'}}>🏔️</span></div>
                   <div style={{position:'relative',zIndex:1,width:'100%',textAlign:'center',padding:'4px 8px',background:'rgba(0,0,0,.65)',borderRadius:4}}>
-                    <div style={{fontSize:10,color:'#fff',fontWeight:600}}>
-                      {['नमस्ते,','यो','हाम्रो','नयाँ','भिडियो','हो'].map((w,i)=>(
-                        <span key={i} className="sw-word" style={{color:'#fff',animationDelay:`${i*0.5}s`}}>{w}{i<5?' ':''}</span>
-                      ))}
-                    </div>
+                    <div className="sw-reveal" style={{fontSize:13,color:'#fff',fontWeight:700,lineHeight:1.4}}>नमस्ते, यो हाम्रो नयाँ भिडियो हो</div>
                   </div>
+                </div>
+                <div style={{height:3,background:'rgba(255,255,255,.18)',borderRadius:2,overflow:'hidden',marginTop:10}}>
+                  <div className="sw-time" style={{height:3,width:'100%',background:'#FF6B8A',borderRadius:2}} />
                 </div>
               </div>
               <h3 style={{fontFamily:'Sora,sans-serif',fontSize:20,fontWeight:700,marginBottom:10}}>Accurate Nepali subtitles</h3>
