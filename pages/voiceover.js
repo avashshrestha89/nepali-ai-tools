@@ -1286,12 +1286,33 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
               <div>
                 <div style={{fontSize:24,fontWeight:800,color:credits === 0 ? '#DC143C' : '#1976D2',fontFamily:'Sora,sans-serif'}}>{credits.toLocaleString()}</div>
                 <div style={{fontSize:12,color:'#888',marginTop:2}}>Swor Credits remaining</div>
-                <div style={{fontSize:11,color:'#888',marginTop:4}}>1 credit = 1 Nepali character</div>
-                {session.isTrial && !session.trialExpired && session.trialExpiresAt && (
-                  <div style={{fontSize:11,color:'#1976D2',marginTop:4,fontWeight:600}}>
-                    Free trial: valid until {new Date(session.trialExpiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
-                  </div>
-                )}
+                {session.isTrial && !session.trialExpired && session.trialExpiresAt && (() => {
+                  const msLeft = new Date(session.trialExpiresAt).getTime() - Date.now()
+                  const daysLeft = Math.max(1, Math.ceil(msLeft / 86400000))
+                  const urgent = daysLeft <= 2
+                  const tone = urgent ? '#B45309' : '#1976D2'
+                  const bg = urgent ? 'rgba(255,149,0,.12)' : 'rgba(25,118,210,.08)'
+                  const edge = urgent ? 'rgba(255,149,0,.45)' : 'rgba(25,118,210,.3)'
+                  const endsOn = new Date(session.trialExpiresAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+                  return (
+                    <div role="status" style={{marginTop:12,background:bg,border:`1.5px solid ${edge}`,borderRadius:10,padding:'10px 12px'}}>
+                      <div style={{fontFamily:'Sora,sans-serif',fontSize:15,fontWeight:800,color:tone}}>
+                        Free trial: {daysLeft === 1 ? 'last day' : `${daysLeft} days left`}
+                      </div>
+                      <div style={{fontSize:13,fontWeight:600,color:'#1d1d1f',marginTop:2}}>
+                        Ends {endsOn}. Unused credits expire then.
+                      </div>
+                      {urgent && (
+                        <a href={`https://wa.me/19255379425?text=${encodeURIComponent(`Namaste Avash! I want to buy the Swor AI Starter Pack (NPR 499). My account email: ${session.email || ''}`)}`}
+                          target="_blank" rel="noreferrer"
+                          style={{display:'inline-block',marginTop:8,background:'#25D366',color:'#fff',padding:'7px 14px',borderRadius:8,fontSize:12,fontWeight:700,textDecoration:'none'}}>
+                          Buy Starter on WhatsApp
+                        </a>
+                      )}
+                    </div>
+                  )
+                })()}
+                <div style={{fontSize:11,color:'#888',marginTop:10}}>1 credit = 1 Nepali character</div>
               </div>
             ) : isAnon ? (
               <div>
