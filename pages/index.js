@@ -2,6 +2,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import HomepageDemoBox from '../components/HomepageDemoBox'
+import EditorialHeroBanner from '../components/EditorialHeroBanner'
 
 const FORMSPREE_ID = 'xaqkjezd'
 
@@ -450,6 +451,9 @@ const filtered = ALL_VOICES.filter(v => {
           </div>
         </div>
       </section>
+
+{/* ══ EDITORIAL HERO BANNER ══ */}
+<EditorialHeroBanner />
 
 {/* ══ HOMEPAGE DEMO BOX ══ */}
 <section id="homepage-demo" style={{padding:isMobile?'40px 16px':'60px 48px',background:'#fff',borderTop:'1px solid #f0f0f0'}}>
