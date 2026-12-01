@@ -50,7 +50,9 @@ export const MAGAZINE_CARDS = [
 ]
 
 const CYCLE_MS = 6000
-const STAT_TARGET = 3.53 // Rs billion, Nepal Rastra Bank, FY 2024/25
+const STAT_TARGET = 353 // crore rupees (३ अर्ब ५३ करोड), Nepal Rastra Bank, FY 2024/25
+const toNe = (n) => String(n).replace(/\d/g, (d) => '०१२३४५६७८९'[d])
+const fmtAmount = (crore) => { const r = Math.round(crore); return `${toNe(Math.floor(r / 100))} अर्ब ${toNe(r % 100)} करोड` }
 
 export default function EditorialHeroBanner({ cards = MAGAZINE_CARDS }) {
   const [playingId, setPlayingId] = useState(null)
@@ -187,20 +189,17 @@ export default function EditorialHeroBanner({ cards = MAGAZINE_CARDS }) {
   return (
     <section className={`eh ${phase}`} ref={rootRef} aria-labelledby="eh-title">
       <div className="eh-inner">
-        <div className="eh-copy">
-          <div className="eh-eyebrow rv" style={{ '--d': '0ms' }}>The creator economy</div>
-          <h2 id="eh-title" className="eh-title rv" style={{ '--d': '80ms' }}>
-            Your story deserves <span>to be heard.</span>
+        <div className="eh-copy" lang="ne">
+          <div className="eh-kick rv" style={{ '--d': '0ms' }}>के तपाईंलाई थाहा छ?</div>
+          <h2 id="eh-title" className="eh-fact rv" ref={statRef} style={{ '--d': '100ms' }}>
+            आर्थिक वर्ष २०८१/८२ मा नेपाली क्रिएटरहरूले YouTube, TikTok र Facebook बाट{' '}
+            <span className="amt" aria-label={fmtAmount(STAT_TARGET)}>
+              <span className="amt-final" aria-hidden="true">{fmtAmount(STAT_TARGET)}</span>
+              <span className="amt-live" aria-hidden="true">{fmtAmount(stat)}</span>
+            </span>{' '}
+            रुपैयाँ कमाए।
           </h2>
-          <p className="eh-ne rv" lang="ne" style={{ '--d': '160ms' }}>तपाईंको कथा, तपाईंको आवाज।</p>
-          <p className="eh-sub rv" style={{ '--d': '220ms' }}>
-            Every video starts with an idea and a voice. Nepal's creators are already turning theirs into a living.
-          </p>
-          <div className="eh-stat rv" ref={statRef} style={{ '--d': '300ms' }}>
-            <div className="eh-num" aria-label="Rs 3.53 billion">Rs {stat.toFixed(2)}<small> billion</small></div>
-            <div className="eh-cap">earned by Nepali creators from YouTube, TikTok and Facebook in one year.</div>
-            <div className="eh-src">Source: Nepal Rastra Bank, FY 2024/25</div>
-          </div>
+          <div className="eh-src rv" style={{ '--d': '240ms' }}>स्रोत: नेपाल राष्ट्र बैंक, आ.व. २०८१/८२</div>
         </div>
 
         <div className="eh-stage">
@@ -295,16 +294,12 @@ export default function EditorialHeroBanner({ cards = MAGAZINE_CARDS }) {
         .eh-inner{max-width:1160px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:28px}
         .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-        .eh-eyebrow{display:inline-flex;background:rgba(220,20,60,.08);border:1px solid rgba(220,20,60,.2);color:#DC143C;border-radius:20px;padding:5px 14px;font:700 11px 'Sora',sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
-        .eh-title{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(28px,3.6vw,48px);line-height:1.12;letter-spacing:-1.2px;color:#1d1d1f;margin:0 0 14px}
-        .eh-title span{color:#DC143C}
-        .eh-sub{font-size:16px;line-height:1.65;color:#5a5a60;margin:0 0 22px;max-width:460px}
-        .eh-ne{font-family:'Noto Sans Devanagari','Mukta',sans-serif;font-size:20px;color:#DC143C;font-weight:700;margin:0 0 12px}
-        .eh-stat{border-left:4px solid #DC143C;padding:2px 0 2px 16px;max-width:430px}
-        .eh-num{font:800 clamp(34px,4.4vw,52px)/1 'Sora',sans-serif;letter-spacing:-1.5px;color:#1d1d1f;font-variant-numeric:tabular-nums}
-        .eh-num small{font-size:.42em;letter-spacing:0;font-weight:700;color:#6e6e73}
-        .eh-cap{font-size:14px;line-height:1.5;color:#3a3a3f;margin-top:8px}
-        .eh-src{font-size:11px;color:#8a8a90;margin-top:6px;font-weight:600;letter-spacing:.02em}
+        .eh-kick{font-family:'Noto Sans Devanagari','Mukta',sans-serif;font-weight:700;font-size:clamp(18px,2vw,22px);color:#DC143C;margin:0 0 12px}
+        .eh-fact{font-family:'Noto Sans Devanagari','Mukta',sans-serif;font-weight:700;font-size:clamp(25px,2.9vw,38px);line-height:1.5;color:#1d1d1f;margin:0 0 16px}
+        .amt{position:relative;display:inline-block;color:#DC143C}
+        .amt-final{visibility:hidden;white-space:nowrap}
+        .amt-live{position:absolute;left:0;top:0;white-space:nowrap}
+        .eh-src{font-family:'Noto Sans Devanagari','Mukta',sans-serif;font-size:12px;color:#8a8a90;font-weight:600}
         .play:focus-visible,.dots button:focus-visible{outline:3px solid #1d1d1f;outline-offset:3px}
 
         /* ── mobile first: copy first, covers in a snap carousel ── */
