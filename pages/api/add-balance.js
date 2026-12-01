@@ -1,4 +1,5 @@
 import { Redis } from '@upstash/redis'
+import { clearTrialOnPurchase } from '../../lib/trial'
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
@@ -70,7 +71,8 @@ const email = rawEmail?.trim().toLowerCase()
       })
     }
 
-    const user = typeof raw === 'string' ? JSON.parse(raw) : raw
+    let user = typeof raw === 'string' ? JSON.parse(raw) : raw
+    user = clearTrialOnPurchase(user)
     const oldCredits = user.credits || 0
     user.credits = oldCredits + creditsToAdd
 user.isPendingPayment = false

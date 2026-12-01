@@ -1,5 +1,6 @@
 // Admin only: CSV export for analysis. No full email addresses, no secrets.
 // Columns carry the email domain and a short anonymous reference instead of the address.
+import { trialExportFields } from '../../lib/trial'
 import crypto from 'crypto'
 import { Redis } from '@upstash/redis'
 
@@ -11,7 +12,7 @@ const redis = new Redis({
 const COLUMNS = [
   'user_ref', 'email_domain', 'plan', 'tier', 'credits', 'total_credits_assigned',
   'generations_used', 'signup_date', 'last_generation_date', 'saved_history_count',
-  'is_legacy', 'is_founder', 'pending_payment',
+  'is_legacy', 'is_founder', 'pending_payment', 'trial_granted', 'trial_expires',
 ]
 
 function parse(raw) {
@@ -65,6 +66,7 @@ export default async function handler(req, res) {
           is_legacy: u.isLegacy ? 'yes' : 'no',
           is_founder: u.isFounder ? 'yes' : 'no',
           pending_payment: u.isPendingPayment ? 'yes' : 'no',
+          ...trialExportFields(u),
         })
       })
     }

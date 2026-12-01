@@ -530,6 +530,21 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
     }
   })
 
+  // GA: free trial funnel. trial_started once per grant, trial_exhausted once per browser session.
+  const trialJustGranted = !!(session && session.trialJustGranted)
+  useEffect(() => {
+    if (trialJustGranted) track('trial_started', { credits: session.credits || 0 })
+  }, [trialJustGranted])
+  const trialOut = !!(session && session.isTrial && (session.credits || 0) === 0)
+  useEffect(() => {
+    if (!trialOut) return
+    try {
+      if (sessionStorage.getItem('swor_trial_exhausted')) return
+      sessionStorage.setItem('swor_trial_exhausted', '1')
+    } catch {}
+    track('trial_exhausted', { expired: !!session.trialExpired })
+  }, [trialOut])
+
   function formatDate(iso) {
     const d = new Date(iso)
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -1271,7 +1286,33 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
               <div>
                 <div style={{fontSize:24,fontWeight:800,color:credits === 0 ? '#DC143C' : '#1976D2',fontFamily:'Sora,sans-serif'}}>{credits.toLocaleString()}</div>
                 <div style={{fontSize:12,color:'#888',marginTop:2}}>Swor Credits remaining</div>
-                <div style={{fontSize:11,color:'#888',marginTop:4}}>1 credit = 1 Nepali character</div>
+                {session.isTrial && !session.trialExpired && session.trialExpiresAt && (() => {
+                  const msLeft = new Date(session.trialExpiresAt).getTime() - Date.now()
+                  const daysLeft = Math.max(1, Math.ceil(msLeft / 86400000))
+                  const urgent = daysLeft <= 2
+                  const tone = urgent ? '#B45309' : '#1976D2'
+                  const bg = urgent ? 'rgba(255,149,0,.12)' : 'rgba(25,118,210,.08)'
+                  const edge = urgent ? 'rgba(255,149,0,.45)' : 'rgba(25,118,210,.3)'
+                  const endsOn = new Date(session.trialExpiresAt).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+                  return (
+                    <div role="status" style={{marginTop:12,background:bg,border:`1.5px solid ${edge}`,borderRadius:10,padding:'10px 12px'}}>
+                      <div style={{fontFamily:'Sora,sans-serif',fontSize:15,fontWeight:800,color:tone}}>
+                        Free trial: {daysLeft === 1 ? 'last day' : `${daysLeft} days left`}
+                      </div>
+                      <div style={{fontSize:13,fontWeight:600,color:'#1d1d1f',marginTop:2}}>
+                        Ends {endsOn}. Unused credits expire then.
+                      </div>
+                      {urgent && (
+                        <a href={`https://wa.me/19255379425?text=${encodeURIComponent(`Namaste Avash! I want to buy the Swor AI Starter Pack (NPR 499). My account email: ${session.email || ''}`)}`}
+                          target="_blank" rel="noreferrer"
+                          style={{display:'inline-block',marginTop:8,background:'#25D366',color:'#fff',padding:'7px 14px',borderRadius:8,fontSize:12,fontWeight:700,textDecoration:'none'}}>
+                          Buy Starter on WhatsApp
+                        </a>
+                      )}
+                    </div>
+                  )
+                })()}
+                <div style={{fontSize:11,color:'#888',marginTop:10}}>1 credit = 1 Nepali character</div>
               </div>
             ) : isAnon ? (
               <div>
@@ -1296,13 +1337,36 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
     <div style={{fontSize:13,color:'#6e6e73',lineHeight:1.6}}>
       Your account is ready! Please complete your payment via eSewa or Khalti and send the confirmation to our WhatsApp. Your credits will be activated within 5 minutes.
     </div>
-    <a href="https://wa.me/19255379425?text=Namaste%20Avash!%20I%20have%20completed%20my%20payment%20for%20Swor%20AI.%20Please%20activate%20my%20account."
+    <a href={`https://wa.me/19255379425?text=Namaste%20Avash!%20I%20have%20completed%20my%20payment%20for%20Swor%20AI.%20Please%20activate%20my%20account.%20My%20account%20email%3A%20${encodeURIComponent(session.email || '')}`}
       target="_blank" rel="noreferrer"
       style={{display:'inline-block',marginTop:12,background:'#25D366',color:'#fff',padding:'10px 20px',borderRadius:10,fontSize:13,fontWeight:700,textDecoration:'none'}}>
       💬 Confirm Payment on WhatsApp
     </a>
   </div>
 )}
+          {/* FREE TRIAL: upgrade panel, and notices when no trial could be granted */}
+          {session && session.isTrial && credits === 0 && (
+            <div className="vo-o-95" style={{background:'rgba(37,211,102,.08)',border:'1.5px solid rgba(37,211,102,.35)',borderRadius:14,padding:20,marginBottom:16,textAlign:'center'}}>
+              <div style={{fontFamily:'Sora,sans-serif',fontSize:15,fontWeight:700,color:'#1d1d1f',marginBottom:6}}>
+                {session.trialExpired ? 'Your free trial has ended' : 'You used your free trial credits'}
+              </div>
+              <div style={{fontSize:13,color:'#6e6e73',lineHeight:1.6}}>
+                Buy Starter to keep going. NPR 499 for 8,000 credits.
+              </div>
+              <a href={`https://wa.me/19255379425?text=${encodeURIComponent(`Namaste Avash! I want to buy the Swor AI Starter Pack (NPR 499). My account email: ${session.email || ''}`)}`}
+                target="_blank" rel="noreferrer"
+                style={{display:'inline-block',marginTop:12,background:'#25D366',color:'#fff',padding:'10px 20px',borderRadius:10,fontSize:13,fontWeight:700,textDecoration:'none'}}>
+                Buy Starter on WhatsApp
+              </a>
+            </div>
+          )}
+          {session && session.isPendingPayment && (session.trialUnavailable === 'daily_cap' || session.trialUnavailable === 'ip_cap') && (
+            <div className="vo-o-95" style={{background:'rgba(255,149,0,.08)',border:'1.5px solid rgba(255,149,0,.3)',borderRadius:14,padding:16,marginBottom:16,textAlign:'center',fontSize:13,color:'#6e6e73',lineHeight:1.6}}>
+              {session.trialUnavailable === 'daily_cap'
+                ? "Today's free trials are used up. Come back tomorrow or buy a pack."
+                : 'Free trials are full for your network today. Buy a pack to start now.'}
+            </div>
+          )}
           {hasNoCredits && (
             <>
               {/* Demo Box */}
