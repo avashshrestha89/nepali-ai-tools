@@ -293,14 +293,14 @@ const filtered = ALL_VOICES.filter(v => {
         background:scrolled?'rgba(255,255,255,.95)':'transparent',
         backdropFilter:scrolled?'blur(20px)':'none',
         borderBottom:scrolled?'1px solid rgba(0,0,0,.06)':'none',
-        transition:'all .3s',padding:'0 32px',height:62,
+        transition:'all .3s',padding:isMobile?'0 14px':'0 32px',height:isMobile?56:62,
         display:'flex',alignItems:'center',justifyContent:'space-between'
       }}>
-        <Link href="/" style={{display:'flex',alignItems:'center',gap:8}}>
+        <Link href="/" style={{display:'flex',alignItems:'center',gap:8,flexShrink:0,whiteSpace:'nowrap'}}>
           <div style={{width:30,height:30,borderRadius:8,background:'linear-gradient(135deg,#DC143C,#FF6B8A)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,color:'#fff',fontWeight:800}}>S</div>
           <span style={{fontSize:15,fontWeight:700,fontFamily:'Sora,sans-serif',letterSpacing:'-0.3px',color:scrolled?'#1d1d1f':'#1d1d1f'}}>Swor AI</span>
         </Link>
-        <div style={{display:'flex',alignItems:'center',gap:10}}>
+        <div style={{display:'flex',alignItems:'center',gap:isMobile?8:10}}>
           <button onClick={toggleLanguage} className={`lang-btn${scrolled?' lang-btn-scroll':''}${isNepali?' on':''}`}>
             {isNepali?'English':'नेपाली'}
           </button>
@@ -311,8 +311,8 @@ const filtered = ALL_VOICES.filter(v => {
   <Link href="/elevenlabs-alternative-nepal" style={{fontSize:13,fontWeight:600,color:'#555',textDecoration:'none',marginRight:4}}>Compare</Link>
   <Link href="/for-business"><button style={{background:'#7B2FBE',color:'#fff',border:'none',padding:'9px 20px',borderRadius:10,fontSize:13,fontWeight:700,cursor:'pointer',marginRight:4}}>For Business</button></Link>
 </>}
-<Link href="/reviews"><button style={{background:'transparent',color:'#555',border:'1.5px solid #e8e8ed',padding:isMobile?'7px 12px':'9px 20px',borderRadius:10,fontSize:isMobile?11:13,fontWeight:700,cursor:'pointer',marginRight:4}}>Reviews</button></Link>
-<Link href="/voiceover"><button className="btn-primary" style={{padding:isMobile?'7px 12px':'9px 20px',fontSize:isMobile?11:13}}>🎙️ Try Free →</button></Link>
+{!isMobile && <Link href="/reviews"><button style={{background:'transparent',color:'#555',border:'1.5px solid #e8e8ed',padding:isMobile?'7px 12px':'9px 20px',borderRadius:10,fontSize:isMobile?11:13,fontWeight:700,cursor:'pointer',marginRight:4}}>Reviews</button></Link>}
+<Link href="/voiceover"><button className="btn-primary" style={{padding:isMobile?'8px 14px':'9px 20px',fontSize:isMobile?13:13,whiteSpace:'nowrap'}}>{isMobile?'Try Free →':'🎙️ Try Free →'}</button></Link>
         </div>
       </nav>
 
