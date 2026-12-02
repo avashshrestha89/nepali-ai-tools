@@ -7,7 +7,7 @@ function isAudioFile(file) {
     ['.mp3','.wav','.m4a','.ogg','.aac','.flac'].some(ext => file.name.toLowerCase().endsWith(ext))
 }
 
-function audioBufferToWav(buffer) {
+function audioBufferToWav(buffer, startSec = 0, endSec = buffer.duration) {
   const sampleRate = buffer.sampleRate
   let samples
   if (buffer.numberOfChannels > 1) {
@@ -15,6 +15,7 @@ function audioBufferToWav(buffer) {
     samples = new Float32Array(l.length)
     for (let i = 0; i < l.length; i++) samples[i] = (l[i] + r[i]) / 2
   } else { samples = buffer.getChannelData(0) }
+  samples = samples.subarray(Math.floor(startSec * sampleRate), Math.min(samples.length, Math.floor(endSec * sampleRate)))
   const pcm = new Int16Array(samples.length)
   for (let i = 0; i < samples.length; i++) {
     const s = Math.max(-1, Math.min(1, samples[i]))
@@ -40,6 +41,7 @@ export default function Subtitles() {
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
   const [dragOver, setDragOver] = useState(false)
+  const [progress, setProgress] = useState(null)
   const inputRef = useRef(null)
 
   useEffect(() => {
@@ -63,35 +65,49 @@ export default function Subtitles() {
   async function handleGenerate() {
     if (!file) return
     setResult(null); setError(null)
-    let fileToUpload = file
-    if (!isAudioFile(file)) {
-      setStep('extracting')
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext
-        const ctx = new AudioCtx({ sampleRate: 16000 })
-        const buf = await file.arrayBuffer()
-        const decoded = await ctx.decodeAudioData(buf)
-        const wav = audioBufferToWav(decoded)
-        fileToUpload = new File([wav], 'audio.wav', { type: 'audio/wav' })
-      } catch {
-        setError('Could not extract audio. Try uploading an MP3 file directly.')
-        setStep(null); return
-      }
-    }
-    setStep('transcribing')
-    const formData = new FormData()
-    formData.append('audio', fileToUpload)
-    formData.append('style', style)
+    // Decode to 16kHz mono and cut into short pieces. The server accepts about 4.5MB per request,
+    // so each piece is 100 seconds (about 3.2MB as WAV). Long files are sent piece by piece.
+    setStep('extracting')
+    let decoded
     try {
-      const res = await fetch('/api/transcribe', { method: 'POST', body: formData })
-      if (!res.ok) { const e = await res.json(); throw new Error(e.error) }
-      const blob = await res.blob()
-      const url = URL.createObjectURL(blob)
-      const text = await blob.text()
-      const lineCount = text.split('\n\n').filter(Boolean).length
-      setResult({ url, filename: `nepali_subtitles_${Date.now()}.srt`, lines: lineCount })
+      const AudioCtx = window.AudioContext || window.webkitAudioContext
+      const ctx = new AudioCtx({ sampleRate: 16000 })
+      decoded = await ctx.decodeAudioData(await file.arrayBuffer())
+    } catch {
+      setError('Could not read this file. Try an MP3, WAV, M4A or MP4 file.')
+      setStep(null); return
+    }
+    const CHUNK = 100
+    const pieces = Math.max(1, Math.ceil(decoded.duration / CHUNK))
+    const blocks = []
+    setStep('transcribing')
+    try {
+      for (let i = 0; i < pieces; i++) {
+        setProgress({ done: i, total: pieces })
+        const wav = audioBufferToWav(decoded, i * CHUNK, (i + 1) * CHUNK)
+        const formData = new FormData()
+        formData.append('audio', new File([wav], 'audio.wav', { type: 'audio/wav' }))
+        formData.append('style', style)
+        formData.append('offset', String(i * CHUNK))
+        formData.append('startIndex', String(blocks.length))
+        const res = await fetch('/api/transcribe', { method: 'POST', body: formData })
+        const text = await res.text()
+        if (!res.ok) {
+          let msg = ''
+          try { msg = JSON.parse(text).error } catch {}
+          if (res.status === 413) msg = 'This piece of the file is too large for the server.'
+          if (res.status === 400 && i > 0) continue // a silent piece, skip it
+          throw new Error(msg || 'Something went wrong. Please try again.')
+        }
+        text.split('\n\n').filter(Boolean).forEach(b => blocks.push(b))
+      }
+      if (blocks.length === 0) throw new Error('No speech detected in the audio. Please check the file.')
+      const srt = blocks.join('\n\n')
+      const url = URL.createObjectURL(new Blob([srt], { type: 'text/plain;charset=utf-8' }))
+      setResult({ url, filename: `nepali_subtitles_${Date.now()}.srt`, lines: blocks.length })
       setStep('done')
     } catch (e) { setError(e.message); setStep(null) }
+    setProgress(null)
   }
 
   const loading = step === 'extracting' || step === 'transcribing'
@@ -217,7 +233,7 @@ export default function Subtitles() {
               style={{width:'100%',padding:'14px',borderRadius:12,border:'none',marginBottom:12,
                 background:canGenerate?'#F57F17':'#ccc',color:'#fff',fontSize:15,fontWeight:700,
                 cursor:canGenerate?'pointer':'not-allowed',fontFamily:'Sora,sans-serif'}}>
-              {step==='extracting'?'🎵 Extracting...':step==='transcribing'?'📡 Generating...':'🎬 Generate Subtitles'}
+              {step==='extracting'?'🎵 Extracting...':step==='transcribing'?(progress && progress.total > 1 ? `📡 Part ${Math.min(progress.done + 1, progress.total)} of ${progress.total}...` : '📡 Generating...'):'🎬 Generate Subtitles'}
             </button>
           )}
 
@@ -266,7 +282,7 @@ export default function Subtitles() {
                 background:canGenerate?'#F57F17':'#ccc',color:'#fff',fontSize:15,fontWeight:700,
                 cursor:canGenerate?'pointer':'not-allowed',fontFamily:'Sora,sans-serif',
                 boxShadow:canGenerate?'0 4px 20px rgba(245,127,23,.3)':'none'}}>
-              {step==='extracting'?'🎵 Extracting...':step==='transcribing'?'📡 Generating...':'🎬 Generate Subtitles'}
+              {step==='extracting'?'🎵 Extracting...':step==='transcribing'?(progress && progress.total > 1 ? `📡 Part ${Math.min(progress.done + 1, progress.total)} of ${progress.total}...` : '📡 Generating...'):'🎬 Generate Subtitles'}
             </button>
           )}
 
