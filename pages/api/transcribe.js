@@ -20,6 +20,9 @@ export default async function handler(req, res) {
     const file = Array.isArray(files.audio) ? files.audio[0] : files.audio
     if (!file) return res.status(400).json({ error: 'No audio file received' })
 
+    const first = v => Array.isArray(v) ? v[0] : v
+    const offset = parseFloat(first(fields.offset)) || 0
+    const startIndex = parseInt(first(fields.startIndex), 10) || 0
     const style = Array.isArray(fields.style) ? fields.style[0] : (fields.style || 'devanagari')
 
     try {
@@ -53,7 +56,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'No speech detected in the audio. Please check the file.' })
       }
 
-      const srt = convertToSRT(data.segments, style)
+      const srt = convertToSRT(data.segments, style, offset, startIndex)
 
       res.setHeader('Content-Type', 'text/plain; charset=utf-8')
       res.setHeader('Content-Disposition', 'attachment; filename="nepali_subtitles.srt"')
@@ -64,13 +67,13 @@ export default async function handler(req, res) {
   })
 }
 
-function convertToSRT(segments, style) {
+function convertToSRT(segments, style, offset = 0, startIndex = 0) {
   return segments
     .map((seg, i) => {
-      const start = formatTime(seg.start)
-      const end = formatTime(seg.end)
+      const start = formatTime(seg.start + offset)
+      const end = formatTime(seg.end + offset)
       const text = style === 'romanized' ? toRomanized(seg.text.trim()) : seg.text.trim()
-      return `${i + 1}\n${start} --> ${end}\n${text}`
+      return `${startIndex + i + 1}\n${start} --> ${end}\n${text}`
     })
     .join('\n\n')
 }
