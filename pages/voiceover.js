@@ -505,7 +505,7 @@ const handleAutoTag = async () => {
         setTagMsg({ ok: true, text: `Tags added. You can edit them. ${d.remaining} of ${d.limit} tries left today.` })
       }
     } catch (e) {
-      setTagMsg({ ok: false, text: 'Network error. Please try again.' })
+      setTagMsg({ ok: false, text: 'Connection lost. Check your internet and try again.' })
     }
     setTagging(false)
   }

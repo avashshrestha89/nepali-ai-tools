@@ -1,6 +1,9 @@
 import { trialBlocksFeature, TRIAL_FEATURE_BLOCKED_MESSAGE } from '../../lib/trial'
 import { Redis } from '@upstash/redis'
 import { stripTags, wordsOnly, AUTO_TAGS } from '../../lib/tags'
+import { callGemini, busyMessage } from '../../lib/gemini'
+
+export const config = { maxDuration: 90 }
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
@@ -77,54 +80,46 @@ export default async function handler(req, res) {
     })
   }
 
-  // Ask Gemini. Up to 2 tries; the result must keep every word unchanged.
+  // Ask Gemini (timeout, retries and fallback live in lib/gemini). The result must keep every word unchanged.
   const want = wordsOnly(text)
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${process.env.SWORAIAPIKEY}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            contents: [{ role: 'user', parts: [{ text }] }],
-            generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
-          }),
-        }
-      )
-      if (!r.ok) {
-        console.error('Auto tag Gemini error:', r.status)
-        continue
-      }
-      const data = await r.json()
-      let out = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim()
-      out = out.replace(/^```[a-z]*\n?|\n?```$/g, '').trim()
-      if (!out) continue
+  let lastReason = 'failed'
+  for (let pass = 0; pass < 2; pass++) {
+    const g = await callGemini({
+      model: MODEL,
+      fallbackModel: process.env.GEMINI_FALLBACK_MODEL,
+      apiKey: process.env.SWORAIAPIKEY,
+      body: {
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: 'user', parts: [{ text }] }],
+        generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
+      },
+    })
+    if (!g.ok) { lastReason = g.reason; break }   // Google is down or slow: another pass will not help
 
-      // Drop any tag the AI invented that is not on the allowed list.
-      out = out.replace(/\[[A-Za-z][A-Za-z ]{0,24}\]/g, m => {
-        const name = m.slice(1, -1).toLowerCase()
-        return AUTO_TAGS.includes(name) || text.includes(m) ? m : ''
-      })
+    let out = g.text.replace(/^```[a-z]*\n?|\n?```$/g, '').trim()
+    if (!out) continue
 
-      if (wordsOnly(out) !== want) {
-        console.error('Auto tag rejected: words changed')
-        continue
-      }
-      if (out.length > MAX_CHARS + 600) continue
+    // Drop any tag the AI invented that is not on the allowed list.
+    out = out.replace(/\[[A-Za-z][A-Za-z ]{0,24}\]/g, m => {
+      const name = m.slice(1, -1).toLowerCase()
+      return AUTO_TAGS.includes(name) || text.includes(m) ? m : ''
+    })
 
-      return res.status(200).json({
-        success: true,
-        text: out,
-        remaining: Math.max(0, limit - used),
-        limit,
-      })
-    } catch (e) {
-      console.error('Auto tag error:', e.message)
+    if (wordsOnly(out) !== want) {
+      console.error('Auto tag rejected: words changed')
+      lastReason = 'failed'
+      continue
     }
+    if (out.length > MAX_CHARS + 600) continue
+
+    return res.status(200).json({
+      success: true,
+      text: out,
+      remaining: Math.max(0, limit - used),
+      limit,
+    })
   }
 
   await refund() // a failed try does not count against the daily limit
-  return res.status(502).json({ error: 'Auto tag could not finish this time. Please try again.' })
+  return res.status(502).json({ error: busyMessage(lastReason, 'Auto tag') })
 }
