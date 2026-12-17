@@ -1,6 +1,6 @@
 import { callGemini, busyMessage } from '../../lib/gemini'
 
-export const config = { maxDuration: 90 }
+export const config = { maxDuration: 120 }
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -45,6 +45,8 @@ EXAMPLE FORMAT:
     model: process.env.GEMINI_MODEL || 'gemini-3.6-flash',
     fallbackModel: process.env.GEMINI_FALLBACK_MODEL,
     apiKey: process.env.SWORAIAPIKEY,
+    timeoutMs: 45000,   // scripts are long; a slow answer is better than none
+    attempts: 2,
     body: {
       contents: [{ parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] }],
       generationConfig: { temperature: 0.8, maxOutputTokens: 8192, stopSequences: [] },

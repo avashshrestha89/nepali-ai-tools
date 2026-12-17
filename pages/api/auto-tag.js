@@ -3,7 +3,7 @@ import { Redis } from '@upstash/redis'
 import { stripTags, wordsOnly, AUTO_TAGS } from '../../lib/tags'
 import { callGemini, busyMessage } from '../../lib/gemini'
 
-export const config = { maxDuration: 90 }
+export const config = { maxDuration: 120 }
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
@@ -88,6 +88,8 @@ export default async function handler(req, res) {
       model: MODEL,
       fallbackModel: process.env.GEMINI_FALLBACK_MODEL,
       apiKey: process.env.SWORAIAPIKEY,
+      timeoutMs: 35000,
+      attempts: 2,
       body: {
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
         contents: [{ role: 'user', parts: [{ text }] }],
