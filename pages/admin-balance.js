@@ -160,6 +160,13 @@ const [sortDirection, setSortDirection] = useState('desc')
   const [keyStatus, setKeyStatus] = useState('idle')
   const [keyResult, setKeyResult] = useState(null)
 
+  // Remove credits
+  const [rmEmail, setRmEmail] = useState('')
+  const [rmAmount, setRmAmount] = useState('')
+  const [rmResetPlan, setRmResetPlan] = useState(true)
+  const [rmStatus, setRmStatus] = useState('idle')
+  const [rmResult, setRmResult] = useState(null)
+
   // Set Legacy Status
   const [legacyEmail, setLegacyEmail] = useState('')
   const [legacyStatus, setLegacyStatus] = useState('idle')
@@ -194,6 +201,23 @@ const [sortDirection, setSortDirection] = useState('desc')
       setCheckResult(res.ok ? { success: true, ...data } : { success: false, error: data.error })
     } catch (err) { setCheckResult({ success: false, error: err.message }) }
     setCheckStatus('idle')
+  }
+
+  async function handleRemoveCredits(e) {
+    e.preventDefault()
+    if (!window.confirm(`Remove ${rmAmount} credits from ${rmEmail}?`)) return
+    setRmStatus('loading'); setRmResult(null)
+    try {
+      const res = await fetch('/api/remove-credits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: rmEmail, amount: rmAmount, resetPlan: rmResetPlan, adminPassword: password }),
+      })
+      const data = await res.json()
+      setRmResult(res.ok ? { success: true, ...data } : { success: false, error: data.error })
+      if (res.ok) setRmAmount('')
+    } catch (err) { setRmResult({ success: false, error: err.message }) }
+    setRmStatus('idle')
   }
 
   async function handleGenerateKey(e) {
@@ -293,6 +317,46 @@ async function handleSetLegacy(action) {
           Credits activated daily at 8AM and 6PM NST<br/>
           Customer pays → screenshots WhatsApp → you activate here
         </div>
+      </div>
+
+      {/* ── REMOVE CREDITS ── */}
+      <div style={{background:'#fff',borderRadius:20,padding:'36px 32px',width:'100%',maxWidth:440,boxShadow:'0 24px 60px rgba(0,0,0,.3)'}}>
+        <div style={{textAlign:'center',marginBottom:28}}>
+          <div style={{fontSize:22,fontWeight:800,background:'linear-gradient(135deg,#DC143C,#FF9500)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',letterSpacing:'2px',marginBottom:4}}>SWOR AI</div>
+          <div style={{fontSize:13,color:'#999'}}>Admin — Remove Credits</div>
+        </div>
+        <form onSubmit={handleRemoveCredits} style={{display:'flex',flexDirection:'column',gap:12}}>
+          <div>
+            <label style={labelStyle}>Customer Email</label>
+            <input type="email" placeholder="customer@email.com" required value={rmEmail} onChange={e=>setRmEmail(e.target.value)} style={inputStyle}/>
+          </div>
+          <div>
+            <label style={labelStyle}>Credits to Remove</label>
+            <input type="number" min="1" required placeholder="e.g. 20000" value={rmAmount} onChange={e=>setRmAmount(e.target.value)} style={inputStyle}/>
+          </div>
+          <label style={{display:'flex',alignItems:'center',gap:8,fontSize:13,color:'#555'}}>
+            <input type="checkbox" checked={rmResetPlan} onChange={e=>setRmResetPlan(e.target.checked)}/>
+            Also move a Creator plan back to Starter
+          </label>
+          <div style={{fontSize:12,color:'#888'}}>Uses the admin password entered above. Credits never go below zero.</div>
+          <button type="submit" disabled={rmStatus==='loading'||!password}
+            style={{background:rmStatus==='loading'||!password?'#ccc':'#DC143C',color:'#fff',border:'none',padding:'13px',borderRadius:10,fontSize:15,fontWeight:700,cursor:rmStatus==='loading'||!password?'not-allowed':'pointer',marginTop:4}}>
+            {rmStatus==='loading'?'Removing...':'Remove Credits →'}
+          </button>
+        </form>
+        {rmResult&&(
+          <div style={{marginTop:14,padding:'14px',borderRadius:10,background:rmResult.success?'#F0FAF5':'#FFF0F0',border:`1px solid ${rmResult.success?'#1A9E6A':'#FFB8B8'}`}}>
+            {rmResult.success?(
+              <div style={{fontSize:13,color:'#1A9E6A',lineHeight:1.7}}>
+                ✅ <strong>{rmResult.message}</strong><br/>
+                Before: {rmResult.oldCredits} · After: {rmResult.newCredits}
+                {rmResult.planReset&&<><br/>Plan moved back to Starter</>}
+              </div>
+            ):(
+              <div style={{fontSize:13,color:'#CC3333'}}>❌ {rmResult.error}</div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* ── CHECK USER BALANCE ── */}
