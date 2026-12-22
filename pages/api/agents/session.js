@@ -4,7 +4,8 @@ import { createRedisClient } from '../../../lib/redis'
 import { getVoiceAgent } from '../../../lib/voiceAgents'
 import { WHATSAPP_URL } from '../../../lib/knowledge'
 
-const CALLS_PER_VISITOR_PER_DAY = 3
+// Preview deployments get more tries so the owner can test.
+const CALLS_PER_VISITOR_PER_DAY = process.env.VERCEL_ENV === 'preview' ? 30 : 3
 const CALLS_ALL_VISITORS_PER_DAY = 40 // cost guard: at most 40 calls x 3 minutes
 
 const BUSY = 'अहिले डेमो चलेन। एकछिनपछि फेरि कोसिस गर्नुहोस्।'
@@ -22,6 +23,7 @@ export default async function handler(req, res) {
   if (req.body?.consent !== true) return res.status(400).json({ error: 'पहिले सहमति दिनुहोस्।' })
 
   const day = new Date().toISOString().slice(0, 10)
+  let giveBack = async () => {}
   try {
     const redis = createRedisClient()
     const visitorKey = `agentdemo:d:${clientIp(req)}:${day}`
@@ -36,6 +38,10 @@ export default async function handler(req, res) {
     if (all > CALLS_ALL_VISITORS_PER_DAY) {
       return res.status(429).json({ error: 'आज धेरैले डेमो चलाए। भोलि फेरि आउनुहोस् वा WhatsApp गर्नुहोस्।', whatsapp: WHATSAPP_URL })
     }
+    // A call that never started must not use up the visitor's tries.
+    giveBack = async () => {
+      try { await Promise.all([redis.decr(visitorKey), redis.decr(globalKey)]) } catch {}
+    }
   } catch (e) {
     // No limit check means no call: each call costs money.
     console.error('agent session limit error:', e.message)
@@ -48,7 +54,10 @@ export default async function handler(req, res) {
       { headers: { 'xi-api-key': process.env.ELEVENLABS_AGENTS_API_KEY || process.env.ELEVENLABS_API_KEY } }
     )
     if (!r.ok) {
-      console.error('agent signed url error:', r.status)
+      // The status code inside the error says why (e.g. missing_permissions). It holds no secrets.
+      const why = await r.json().catch(() => ({}))
+      console.error('agent signed url error:', r.status, String(why?.detail?.status || why?.detail?.code || '').slice(0, 60))
+      await giveBack()
       return res.status(502).json({ error: BUSY, whatsapp: WHATSAPP_URL })
     }
     const { signed_url: signedUrl } = await r.json()
@@ -56,6 +65,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ signedUrl })
   } catch (e) {
     console.error('agent session error:', e.message)
+    await giveBack()
     return res.status(502).json({ error: BUSY, whatsapp: WHATSAPP_URL })
   }
 }

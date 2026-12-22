@@ -116,8 +116,6 @@ export default function VoiceAgentDemo({ agents, whatsappUrl }) {
         </div>
       )}
 
-      {error && <p className="va-err" role="alert">{error}</p>}
-
       {!busy && (
         <p className="va-note" id="va-note">
           तपाईं एआईसँग कुरा गर्दै हुनुहुन्छ, मान्छेसँग होइन। कल रेकर्ड हुन्छ। आवाज र कुराकानी ElevenLabs, Google
@@ -131,6 +129,8 @@ export default function VoiceAgentDemo({ agents, whatsappUrl }) {
         : <button type="button" className="va-go" aria-describedby="va-note" onClick={start}>
             {status === 'ended' ? 'सहमत छु, फेरि कुरा गर्छु' : 'सहमत छु, कुरा सुरु गर्छु'}
           </button>}
+
+      {error && <p className="va-err" role="alert">{error}</p>}
 
       <style jsx>{`
         .va{background:#fff;border:1.5px solid #e8e8ed;border-radius:20px;padding:20px;box-shadow:0 18px 50px rgba(29,29,31,.09);text-align:left}
@@ -156,7 +156,7 @@ export default function VoiceAgentDemo({ agents, whatsappUrl }) {
         .va-ask span{font-size:13px;font-weight:700;color:#6e6e73}
         .va-ask ul{list-style:none;padding:0;margin:4px 0 0}
         .va-ask li{line-height:1.6;padding:6px 0;border-top:1px solid #f0f0f0}
-        .va-err{background:#fff0f2;color:#a30d2a;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;margin-bottom:12px}
+        .va-err{background:#fff0f2;color:#a30d2a;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;margin-top:12px;font-weight:600}
         .va-note{font-size:13.5px;line-height:1.7;color:#44444a;margin-bottom:14px}
         .va-note a{color:#b30f30;text-decoration:underline}
         .va-go{width:100%;font:inherit;font-size:17px;font-weight:700;color:#fff;background:#DC143C;border:0;border-radius:12px;padding:15px;cursor:pointer}
