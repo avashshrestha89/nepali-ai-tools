@@ -4,6 +4,7 @@ import { Redis } from '@upstash/redis'
 import { createHash } from 'crypto'
 import { stripTags } from '../../lib/tags'
 import { isTrialExpired } from '../../lib/trial'
+import { isFrozen, FROZEN_MESSAGE } from '../../lib/freeze'
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
@@ -240,6 +241,11 @@ export default async function handler(req, res) {
       code: 'TRIAL_EXPIRED',
       error: 'Your free trial has ended. Buy a pack to keep going.',
     })
+  }
+
+  // ── Block frozen accounts (credits kept, admin hold) ──────────────────────
+  if (isFrozen(user)) {
+    return res.status(403).json({ code: 'ACCOUNT_FROZEN', error: FROZEN_MESSAGE })
   }
 
   // ── Block pending-payment accounts ────────────────────────────────────────

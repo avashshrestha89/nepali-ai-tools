@@ -511,7 +511,7 @@ const handleAutoTag = async () => {
   }
 
 const billableLength = stripTags(text).trim().length  // matches server-side billing; [tags] are free
-const canGenerate = billableLength > 0 && !loading && session !== null && session !== false && !session.isPendingPayment && (
+const canGenerate = billableLength > 0 && !loading && session !== null && session !== false && !session.isPendingPayment && !session.isFrozen && (
   session.isLegacy
     ? (session.credits || 0) >= 25 && billableLength <= 500
     : (session.credits || 0) >= billableLength
@@ -524,7 +524,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
   const outOfCreditsSent = useRef(false)
   useEffect(() => {
     if (outOfCreditsSent.current) return
-    if (session && !session.isPendingPayment && billableLength > 0 && !loading && !canGenerate && (session.credits || 0) < (session.isLegacy ? 25 : billableLength)) {
+    if (session && !session.isPendingPayment && !session.isFrozen && billableLength > 0 && !loading && !canGenerate && (session.credits || 0) < (session.isLegacy ? 25 : billableLength)) {
       outOfCreditsSent.current = true
       track('out_of_credits', { credits: session.credits || 0, needed: billableLength })
     }
@@ -1183,14 +1183,18 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
 {/* Cost summary — shown to logged-in users when text is present */}
 {session && session !== false && session !== null && text.trim().length > 0 && (
   <div className="vo-o-70" style={{
-    background: session.isPendingPayment ? 'rgba(255,149,0,.05)' : canGenerate ? '#f0f7ff' : '#fff5f5',
-    border: `1.5px solid ${session.isPendingPayment ? 'rgba(255,149,0,.4)' : canGenerate ? '#90CAF9' : '#FFAAAA'}`,
+    background: (session.isPendingPayment || session.isFrozen) ? 'rgba(255,149,0,.05)' : canGenerate ? '#f0f7ff' : '#fff5f5',
+    border: `1.5px solid ${(session.isPendingPayment || session.isFrozen) ? 'rgba(255,149,0,.4)' : canGenerate ? '#90CAF9' : '#FFAAAA'}`,
     borderRadius: 10,
     padding: '12px 14px',
     marginBottom: 8,
     fontSize: 12,
   }}>
-    {session.isPendingPayment ? (
+    {session.isFrozen ? (
+      <div style={{color:'#B45309',fontWeight:600,textAlign:'center'}}>
+        ⏸ Account on hold — you have {credits.toLocaleString()} {credits === 1 ? 'credit' : 'credits'}. Contact us on WhatsApp to unlock.
+      </div>
+    ) : session.isPendingPayment ? (
       <div style={{color:'#B45309',fontWeight:600,textAlign:'center'}}>
         ⏳ Payment pending — credits will be activated after WhatsApp confirmation
       </div>
@@ -1266,6 +1270,8 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
 <div role="status" aria-live="polite" className="vo-genhint">
 {loading ? (
   <>अडियो बनाउँदै छ, कृपया पर्खनुहोस्। · Audio is being generated, please wait.</>
+) : (session && session.isFrozen) ? (
+  <>तपाईंको खाता होल्डमा छ। Credit सुरक्षित छ, WhatsApp मा सम्पर्क गर्नुहोस्। · Your account is on hold. Your credits are safe. Contact us on WhatsApp.</>
 ) : (!canGenerate && session !== null && !(session && session.isPendingPayment)) ? (
   session === false ? (
     <>Generate गर्न पहिले Sign in गर्नुहोस्। · Sign in to generate audio.<br />
@@ -1326,6 +1332,23 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
               <div style={{fontSize:13,color:'#888'}}>Loading...</div>
             )}
           </div>
+
+          {session && session.isFrozen && (
+            <div role="status" className="vo-o-95" style={{background:'rgba(255,149,0,.08)',border:'1.5px solid rgba(255,149,0,.3)',borderRadius:14,padding:20,marginBottom:16,textAlign:'center'}}>
+              <div style={{fontSize:16,marginBottom:8}}>⏸</div>
+              <div style={{fontFamily:'Sora,sans-serif',fontSize:14,fontWeight:700,color:'#B45309',marginBottom:6}}>
+                Account on hold · खाता होल्डमा छ
+              </div>
+              <div style={{fontSize:13,color:'#6e6e73',lineHeight:1.6}}>
+                Your credits are safe and still shown above. Voice generation is paused until we unlock your account. Contact us on WhatsApp.
+              </div>
+              <a href={`https://wa.me/19255379425?text=${encodeURIComponent('Namaste Avash! My Swor AI account is on hold. My account email: ' + (session.email || ''))}`}
+                target="_blank" rel="noreferrer"
+                style={{display:'inline-block',marginTop:12,background:'#25D366',color:'#fff',padding:'10px 20px',borderRadius:10,fontSize:13,fontWeight:700,textDecoration:'none'}}>
+                💬 Contact us on WhatsApp
+              </a>
+            </div>
+          )}
 
           {/* ZERO CREDITS — Show Demo + Pricing */}
 {session && session.isPendingPayment && (

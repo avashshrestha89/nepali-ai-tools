@@ -11,6 +11,7 @@ import { Redis } from '@upstash/redis'
 import { createHash } from 'crypto'
 import { parseBuffer } from 'music-metadata'
 import { reserve, finalize, keysFor } from '../../../lib/credits'
+import { isFrozen, FROZEN_MESSAGE } from '../../../lib/freeze'
 import {
   canUseVoiceChanger, voiceChangerCost, isOwnUpload, VOICE_ID_RE,
   MAX_SECONDS, MAX_UPLOAD_BYTES,
@@ -61,6 +62,9 @@ export default async function handler(req, res) {
     return res.status(500).json({ code: 'SERVER_ERROR', error: 'Server error. Please try again.' })
   }
 
+  if (isFrozen(user)) {
+    return res.status(403).json({ code: 'ACCOUNT_FROZEN', error: FROZEN_MESSAGE })
+  }
   if (user.isPendingPayment) {
     return res.status(403).json({ code: 'PENDING_PAYMENT', error: 'Your account is pending payment activation. Please contact support via WhatsApp.' })
   }

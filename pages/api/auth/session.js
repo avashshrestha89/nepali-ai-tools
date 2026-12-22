@@ -1,6 +1,7 @@
 import { createRedisClient } from '../../../lib/redis'
 import { canUseVoiceChanger } from '../../../lib/voiceChanger'
 import { resolveTrialState } from '../../../lib/trial'
+import { isFrozen } from '../../../lib/freeze'
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
@@ -60,6 +61,7 @@ return res.status(200).json({
       founderMusicRemaining,
       isLegacy: user.isLegacy || false,
       isPendingPayment: user.isPendingPayment || false,
+      isFrozen: isFrozen(user),
       canVoiceChange: canUseVoiceChanger(user),
       plan: user.plan || null,
       isTrial: user.plan === 'trial',
