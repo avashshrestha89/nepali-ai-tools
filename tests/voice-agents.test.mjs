@@ -12,6 +12,12 @@ assert.ok(m.cleanLead({}).error)
 assert.ok(m.cleanLead({ name: 'A', business: 'B', phone: '12' }).error)
 assert.strictEqual(m.cleanLead({ name: ' A ', business: 'B', phone: '9851000000' }).lead.name, 'A')
 assert.ok(m.cleanLead({ name: { $: 1 }, business: 'B', phone: '9851000000' }).error)
+for (const a of m.publicVoiceAgents()) {
+  assert.ok(a.plans.length && a.plans.every(p => m.PLANS.includes(p)))
+  for (const l of ['ne', 'en']) assert.ok(a[l].title && a[l].desc && a[l].tryAsking.length === 3)
+}
+assert.deepStrictEqual(m.getVoiceAgent('pets').plans, ['premium'])
+assert.strictEqual(m.cleanLead({}).code, 'missing')
 console.log('voice-agents.test.mjs passed')
 
 // Gemini Live helpers
@@ -23,7 +29,7 @@ assert.ok(Math.abs(cost - 15.75) < 1e-9)
 const ga = await load('../lib/geminiLiveAgent.js')
 const t = ga.tokenRequest({ model: 'evil', voice: 'a b<' }, 0)
 assert.strictEqual(t.bidiGenerateContentSetup.model, 'models/gemini-live-1')
-assert.strictEqual(t.bidiGenerateContentSetup.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, 'Kore')
+assert.strictEqual(t.bidiGenerateContentSetup.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, 'ne-np-podcaster-2')
 assert.strictEqual(t.uses, 1)
 assert.ok(t.bidiGenerateContentSetup.systemInstruction.parts[0].text.includes('Safar Namuna'))
 console.log('gemini live helpers passed')

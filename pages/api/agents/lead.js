@@ -9,8 +9,8 @@ const LEADS_PER_VISITOR_PER_DAY = 5
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
-  const { lead, error } = cleanLead(req.body)
-  if (error) return res.status(400).json({ error })
+  const { lead, error, code } = cleanLead(req.body)
+  if (error) return res.status(400).json({ error, code })
 
   try {
     const redis = createRedisClient()
@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     const n = await redis.incr(key)
     if (n === 1) await redis.expire(key, 60 * 60 * 30)
     if (n > LEADS_PER_VISITOR_PER_DAY) {
-      return res.status(429).json({ error: 'धेरै पटक पठाइयो। WhatsApp मा लेख्नुहोस्।', whatsapp: WHATSAPP_URL })
+      return res.status(429).json({ code: 'limit', error: 'धेरै पटक पठाइयो। WhatsApp मा लेख्नुहोस्।', whatsapp: WHATSAPP_URL })
     }
     await redis.lpush('agent_leads', JSON.stringify({ ...lead, at: new Date().toISOString() }))
   } catch (e) {

@@ -16,7 +16,7 @@ const VOICES = [['Kore', 'Kore, female'], ['Aoede', 'Aoede, female'], ['Leda', '
 
 export default function AgentsTest({ agents }) {
   const [model, setModel] = useState(MODELS[0][0])
-  const [voice, setVoice] = useState('Kore')
+  const [voice, setVoice] = useState('ne-np-podcaster-2')
   const [nepali, setNepali] = useState(null) // null = still loading
   useEffect(() => {
     fetch('/api/agents/voices').then(r => r.json()).then(d => setNepali(d.voices || [])).catch(() => setNepali([]))
@@ -27,8 +27,8 @@ export default function AgentsTest({ agents }) {
       <h1>Same travel agent, two engines</h1>
       <p>Ask both the same questions. Listen for the voice, the delay, and whether it understands you. Run one call at a time.</p>
       <div className="g">
-        <VoiceAgentDemo heading="A. ElevenLabs" agents={agents} whatsappUrl={WHATSAPP_URL} testMode />
-        <VoiceAgentDemo heading="B. Gemini Live" engine="gemini" agents={agents} whatsappUrl={WHATSAPP_URL} testMode options={{ model, voice }}>
+        <VoiceAgentDemo heading="A. ElevenLabs" fixedPlan="premium" agents={agents} whatsappUrl={WHATSAPP_URL} testMode />
+        <VoiceAgentDemo heading="B. Gemini Live" fixedPlan="regular" agents={agents} whatsappUrl={WHATSAPP_URL} testMode options={{ model, voice }}>
           <label className="o">Model
             <select value={model} onChange={e => { setModel(e.target.value); if (!VOICES.some(v => v[0] === voice)) setVoice('Kore') }}>
               {MODELS.map(([id, t]) => <option key={id} value={id}>{t}</option>)}
