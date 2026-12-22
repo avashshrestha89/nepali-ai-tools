@@ -13,6 +13,7 @@ const TEXT = {
       regular: 'तपाईं एआईसँग कुरा गर्दै हुनुहुन्छ, मान्छेसँग होइन। तपाईंको आवाज Google र उसका सेवा प्रदायकले प्रोसेस गर्छन्। आफ्नो निजी विवरण नभन्नुहोस्।',
       premium: 'तपाईं एआईसँग कुरा गर्दै हुनुहुन्छ, मान्छेसँग होइन। कल रेकर्ड हुन्छ। आवाज र कुराकानी ElevenLabs, Google र उनीहरूका सेवा प्रदायकले प्रोसेस गर्छन्। आफ्नो निजी विवरण नभन्नुहोस्।',
     },
+    request: 'डेमो माग्नुहोस्', requestNote: 'डेमो हेर्न WhatsApp मा लेख्नुहोस्। हामी तपाईंलाई चलाएर देखाउँछौं।',
     noAi: 'एआईसँग कुरा गर्न मन छैन?', whatsapp: 'WhatsApp मा लेख्नुहोस्', privacy: 'प्राइभेसी पोलिसी',
     end: 'कल काट्नुहोस्', again: 'सहमत छु, फेरि कुरा गर्छु', start: 'सहमत छु, कुरा सुरु गर्छु',
     notHeard: 'तपाईंको आवाज आएन। माइक जाँचेर पेज रिफ्रेस गर्नुहोस्, अनि फेरि कोसिस गर्नुहोस्।',
@@ -33,6 +34,7 @@ const TEXT = {
       regular: 'You will be talking to an AI, not a person. Your voice is processed by Google and its service providers. Please do not share private details.',
       premium: 'You will be talking to an AI, not a person. The call is recorded. Audio and conversation are processed by ElevenLabs, Google and their service providers. Please do not share private details.',
     },
+    request: 'Ask for a demo', requestNote: 'Message us on WhatsApp and we will show you a live demo.',
     noAi: 'Prefer not to talk to an AI?', whatsapp: 'Message us on WhatsApp', privacy: 'Privacy Policy',
     end: 'End call', again: 'I agree, talk again', start: 'I agree, start talking',
     notHeard: 'We could not hear you. Check your mic, refresh the page and try again.',
@@ -47,7 +49,7 @@ const TEXT = {
 }
 
 // `fixedPlan`, `heading`, `testMode`, `options` and `children` are only used by the private /agents-test page.
-export default function VoiceAgentDemo({ agents: allAgents, whatsappUrl, lang = 'ne', fixedPlan = null, heading, testMode = false, options = null, children = null }) {
+export default function VoiceAgentDemo({ agents: allAgents, whatsappUrl, lang = 'ne', fixedPlan = null, heading, testMode = false, live = true, options = null, children = null }) {
   const t = TEXT[lang]
   const [plan, setPlan] = useState(fixedPlan || 'regular')
   const agents = allAgents.filter(a => a.plans.includes(plan))
@@ -194,11 +196,13 @@ export default function VoiceAgentDemo({ agents: allAgents, whatsappUrl, lang = 
       </div>}
 
       <div className="va-stage">
+        {live && <>
         <div className={`va-bars ${status === 'live' ? (speaking ? 'talk' : 'listen') : ''}`} aria-hidden="true">
           {[0, 1, 2, 3, 4, 5, 6].map(i => <i key={i} style={{ animationDelay: `${i * 90}ms` }} />)}
         </div>
         <div className="va-status" role="status">{label}</div>
         {status === 'live' && <div className="va-time">{clock(left)} {t.left}</div>}
+        </>}
         {!busy && <p className="va-desc">{copy.desc}</p>}
       </div>
 
@@ -208,25 +212,30 @@ export default function VoiceAgentDemo({ agents: allAgents, whatsappUrl, lang = 
         </div>
       )}
 
-      {!busy && (
+      {live && !busy && (
         <div className="va-ask">
           <span>{t.ask}</span>
           <ul>{copy.tryAsking.map(q => <li key={q}>{q}</li>)}</ul>
         </div>
       )}
 
-      {!busy && (
+      {!live && <>
+        <p className="va-note">{t.requestNote}</p>
+        <a className="va-go" href={whatsappUrl} target="_blank" rel="noreferrer">{t.request}</a>
+      </>}
+
+      {live && !busy && (
         <p className="va-note" id="va-note">
           {t.note[plan]} <a href="/privacy-policy">{t.privacy}</a>
           <br />{t.noAi} <a href={whatsappUrl} target="_blank" rel="noreferrer">{t.whatsapp}</a>
         </p>
       )}
 
-      {busy
+      {live && (busy
         ? <button type="button" className="va-go end" onClick={stop}>{t.end}</button>
         : <button type="button" className="va-go" aria-describedby="va-note" onClick={start}>
             {status === 'ended' ? t.again : t.start}
-          </button>}
+          </button>)}
 
       {error && <p className="va-err" role="alert">{t.errors[error]}</p>}
       {notHeard && !error && <p className="va-err" role="alert">{t.notHeard}</p>}
@@ -283,6 +292,7 @@ export default function VoiceAgentDemo({ agents: allAgents, whatsappUrl, lang = 
         .va-note{font-size:13.5px;line-height:1.7;color:#44444a;margin-bottom:14px}
         .va-note a{color:#b30f30;text-decoration:underline}
         .va-go{width:100%;font:inherit;font-size:17px;font-weight:700;color:#fff;background:#DC143C;border:0;border-radius:12px;padding:15px;cursor:pointer}
+        a.va-go{display:block;text-align:center;text-decoration:none;color:#fff}
         .va-go:hover{background:#c01030}
         .va-go.end{background:#1d1d1f}
         button:focus-visible,a:focus-visible,.va-log:focus-visible{outline:3px solid #1976D2;outline-offset:2px}

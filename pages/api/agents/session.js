@@ -1,7 +1,7 @@
 // Gives a visitor a short-lived link to one demo call. The API key never leaves the server.
 import fetch from 'node-fetch'
 import { createRedisClient } from '../../../lib/redis'
-import { getVoiceAgent } from '../../../lib/voiceAgents'
+import { getVoiceAgent, LIVE_DEMO } from '../../../lib/voiceAgents'
 import { pickModel, tokenRequest } from '../../../lib/geminiLiveAgent'
 import { WHATSAPP_URL } from '../../../lib/knowledge'
 
@@ -39,6 +39,8 @@ async function creditsLeft() {
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
   res.setHeader('Cache-Control', 'no-store')
+  // Preview keeps working so the owner can test.
+  if (PRODUCTION && !LIVE_DEMO) return res.status(403).json({ code: 'unavailable', error: 'Live demo is off.', whatsapp: WHATSAPP_URL })
 
   const agent = getVoiceAgent(req.body?.agent)
   const plan = req.body?.plan

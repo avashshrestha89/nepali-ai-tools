@@ -352,7 +352,7 @@ const filtered = ALL_VOICES.filter(v => {
               <span style={{fontSize:22,flexShrink:0}} aria-hidden="true">📞</span>
               <span style={{flex:1,minWidth:0}}>
                 <span style={{display:'block',fontSize:14,fontWeight:800,color:'#fff'}}>New: AI Voice Agents for business</span>
-                <span style={{display:'block',fontSize:12.5,color:'rgba(255,255,255,.8)',marginTop:3,fontWeight:500}}>Answers your customers in Nepali. Talk to it free.</span>
+                <span style={{display:'block',fontSize:12.5,color:'rgba(255,255,255,.8)',marginTop:3,fontWeight:500}}>Answers your customers in Nepali. Ask for a free demo.</span>
               </span>
               <span style={{color:'#fff',fontSize:18,fontWeight:800,flexShrink:0}} aria-hidden="true">→</span>
             </Link>

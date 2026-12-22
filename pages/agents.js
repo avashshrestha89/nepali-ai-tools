@@ -2,7 +2,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import VoiceAgentDemo from '../components/VoiceAgentDemo'
-import { publicVoiceAgents } from '../lib/voiceAgents'
+import { publicVoiceAgents, LIVE_DEMO } from '../lib/voiceAgents'
 import { WHATSAPP_URL } from '../lib/knowledge'
 
 export function getStaticProps() {
@@ -14,7 +14,7 @@ const TEXT = {
     whatsapp: 'WhatsApp गर्नुहोस्',
     h1: 'ग्राहकले सोध्छन्। एआईले नेपालीमै जवाफ दिन्छ।',
     lead: 'तपाईंको वेबसाइटमा बस्ने सहायक, जो नेपाली र अंग्रेजी दुवै बोल्छ। मूल्य, समय र सेवाको बारेमा दिनरात जवाफ दिन्छ।',
-    tryIt: 'दुवै प्लान यहीँ चलाएर हेर्नुहोस्। माइक चाहिन्छ, डेमो ३ मिनेटको हुन्छ।',
+    tryIt: 'दुई प्लान छन्, रेगुलर र प्रिमियम। डेमो हेर्न हामीलाई भन्नुहोस्।',
     cta: 'मेरो व्यवसायको लागि चाहियो',
     how: 'कसरी सुरु हुन्छ?',
     steps: [
@@ -36,7 +36,7 @@ const TEXT = {
     whatsapp: 'WhatsApp us',
     h1: 'Customers ask. AI answers in Nepali.',
     lead: 'A voice assistant for your website that speaks both Nepali and English. It answers questions about prices, hours and services, day and night.',
-    tryIt: 'Try both plans right here. You need a microphone, and each demo lasts 3 minutes.',
+    tryIt: 'There are two plans, Regular and Premium. Ask us for a demo.',
     cta: 'I want this for my business',
     how: 'How does it start?',
     steps: [
@@ -109,7 +109,7 @@ export default function Agents({ agents }) {
     <>
       <Head>
         <title>नेपाली बोल्ने एआई सहायक | Swor AI Voice Agents</title>
-        <meta name="description" content="Nepali AI voice agents for business, set up by Swor AI. Answers customer questions in Nepali and English on your website. Try a live demo." />
+        <meta name="description" content="Nepali AI voice agents for business, set up by Swor AI. Answers customer questions in Nepali and English on your website. Ask us for a demo." />
         <link rel="canonical" href="https://meroadai.com/agents" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -134,7 +134,7 @@ export default function Agents({ agents }) {
               <p className="lead">{t.tryIt}</p>
               <a className="cta" href="#start">{t.cta}</a>
             </div>
-            <VoiceAgentDemo lang={lang} agents={agents} whatsappUrl={WHATSAPP_URL} />
+            <VoiceAgentDemo live={LIVE_DEMO} lang={lang} agents={agents} whatsappUrl={WHATSAPP_URL} />
           </section>
 
           <section className="how">
