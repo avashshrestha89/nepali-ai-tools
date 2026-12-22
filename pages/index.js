@@ -274,6 +274,7 @@ const filtered = ALL_VOICES.filter(v => {
         .sw-play{animation:swPlay 8s linear infinite}
         .sw-pan{animation:swPan 8s ease-in-out infinite alternate}
         .sw-wave{transform-origin:center bottom;animation:swWave 1.1s ease-in-out infinite}
+        @media (max-width:900px){.nav-wide{display:none}}
         @media (prefers-reduced-motion:reduce){
           .sw-bar,.sw-ready,.sw-dot,.sw-wave,.sw-layer,.sw-w,.sw-play,.sw-pan{animation:none!important}
         }
@@ -307,8 +308,9 @@ const filtered = ALL_VOICES.filter(v => {
 {!isMobile && <>
   <a href="#voices" style={{fontSize:13,fontWeight:600,color:'#555',textDecoration:'none',marginRight:4}}>Voices</a>
   <a href="#pricing" style={{fontSize:13,fontWeight:600,color:'#555',textDecoration:'none',marginRight:4}}>Pricing</a>
-  <a href="#faq" style={{fontSize:13,fontWeight:600,color:'#555',textDecoration:'none',marginRight:4}}>FAQ</a>
-  <Link href="/elevenlabs-alternative-nepal" style={{fontSize:13,fontWeight:600,color:'#555',textDecoration:'none',marginRight:4}}>Compare</Link>
+  <a className="nav-wide" href="#faq" style={{fontSize:13,fontWeight:600,color:'#555',textDecoration:'none',marginRight:4}}>FAQ</a>
+  <Link className="nav-wide" href="/elevenlabs-alternative-nepal" style={{fontSize:13,fontWeight:600,color:'#555',textDecoration:'none',marginRight:4}}>Compare</Link>
+  <Link href="/agents" style={{fontSize:13,fontWeight:600,color:'#555',textDecoration:'none',marginRight:4,whiteSpace:'nowrap'}}>Voice Agents</Link>
   <Link href="/for-business"><button style={{background:'#7B2FBE',color:'#fff',border:'none',padding:'9px 20px',borderRadius:10,fontSize:13,fontWeight:700,cursor:'pointer',marginRight:4}}>For Business</button></Link>
 </>}
 {!isMobile && <Link href="/reviews"><button style={{background:'transparent',color:'#555',border:'1.5px solid #e8e8ed',padding:isMobile?'7px 12px':'9px 20px',borderRadius:10,fontSize:isMobile?11:13,fontWeight:700,cursor:'pointer',marginRight:4}}>Reviews</button></Link>}
@@ -1523,6 +1525,7 @@ const filtered = ALL_VOICES.filter(v => {
           {l:'Voiceover Tool',h:'/voiceover'},
           {l:'AI Music Generator',h:'/music'},
           {l:'Nepali Subtitles',h:'/subtitles'},
+          {l:'Voice Agents',h:'/agents'},
           {l:'For Business',h:'/for-business'},
           {l:'Reviews',h:'/reviews'},
         ].map(s=>(
