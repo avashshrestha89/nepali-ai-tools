@@ -22,5 +22,5 @@ const cost = g.usageCost({ promptTokensDetails: [{ modality: 'AUDIO', tokenCount
 assert.ok(Math.abs(cost - 15.75) < 1e-9)
 const t = (await load('../lib/geminiLiveAgent.js')).tokenRequest(0)
 assert.strictEqual(t.uses, 1)
-assert.ok(t.liveConnectConstraints.config.systemInstruction.parts[0].text.includes('Safar Namuna'))
+assert.ok(t.bidiGenerateContentSetup.systemInstruction.parts[0].text.includes('Safar Namuna'))
 console.log('gemini live helpers passed')
