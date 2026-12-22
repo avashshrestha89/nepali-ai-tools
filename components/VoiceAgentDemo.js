@@ -3,13 +3,16 @@ import { MAX_CALL_SECONDS } from '../lib/voiceAgents'
 
 const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
-export default function VoiceAgentDemo({ agents, whatsappUrl }) {
+// `engine`, `heading` and `testMode` are only used by the private /agents-test page.
+export default function VoiceAgentDemo({ agents, whatsappUrl, engine = 'elevenlabs', heading, testMode = false }) {
   const [slug, setSlug] = useState(agents[0].slug)
   const [status, setStatus] = useState('idle') // idle | connecting | live | ended
   const [speaking, setSpeaking] = useState(false)
   const [left, setLeft] = useState(MAX_CALL_SECONDS)
   const [lines, setLines] = useState([])
   const [error, setError] = useState('')
+  const [usage, setUsage] = useState(null)
+  const [typed, setTyped] = useState('')
   const callRef = useRef(null)
   const attemptRef = useRef(0) // bumps when a call is stopped, so a late connection is dropped
   const logRef = useRef(null)
@@ -28,26 +31,42 @@ export default function VoiceAgentDemo({ agents, whatsappUrl }) {
   async function start() {
     const attempt = ++attemptRef.current
     const current = () => attemptRef.current === attempt
-    setError(''); setLines([]); setLeft(MAX_CALL_SECONDS); setStatus('connecting')
+    setError(''); setLines([]); setUsage(null); setLeft(MAX_CALL_SECONDS); setStatus('connecting')
+    let ctx = null
     try {
+      // Must be created inside the click, or phones keep the sound blocked.
+      if (engine === 'gemini') {
+        ctx = new (window.AudioContext || window.webkitAudioContext)()
+        ctx.resume().catch(() => {})
+      }
       // Ask for the mic first, so a refused mic does not use up a demo call.
-      const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
-      mic.getTracks().forEach(t => t.stop())
-      if (!current()) return
+      let hasMic = true
+      try {
+        const mic = await navigator.mediaDevices.getUserMedia({ audio: true })
+        mic.getTracks().forEach(t => t.stop())
+      } catch (e) {
+        if (!(testMode && engine === 'gemini' && e?.name === 'NotFoundError')) throw e
+        hasMic = false // the test page can also be used by typing
+      }
+      if (!current()) { ctx?.close().catch(() => {}); return }
       const res = await fetch('/api/agents/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ agent: slug, consent: true }),
+        body: JSON.stringify({ agent: slug, consent: true, engine }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw Object.assign(new Error(data.error), { shown: true })
-      const { Conversation } = await import('@elevenlabs/client')
-      if (!current()) return
-      const call = await Conversation.startSession({
-        signedUrl: data.signedUrl,
+      const handlers = {
         onModeChange: ({ mode }) => current() && setSpeaking(mode === 'speaking'),
         onMessage: ({ message, source }) => {
-          if (current() && message) setLines(l => [...l.slice(-30), { who: source === 'user' ? 'you' : 'ai', text: message }])
+          if (!current() || !message) return
+          const who = source === 'user' ? 'you' : 'ai'
+          setLines(l => {
+            const last = l[l.length - 1]
+            // Gemini sends each sentence in small pieces: join them.
+            if (engine === 'gemini' && last?.who === who) return [...l.slice(0, -1), { who, text: last.text + message }]
+            return [...l.slice(-30), { who, text: message }]
+          })
         },
         onDisconnect: () => {
           if (!current()) return
@@ -55,11 +74,22 @@ export default function VoiceAgentDemo({ agents, whatsappUrl }) {
           setSpeaking(false); setStatus('ended')
         },
         onError: m => console.error('voice demo:', m),
-      })
+      }
+      let call
+      if (engine === 'gemini') {
+        const { startGeminiLive } = await import('../lib/geminiLiveClient')
+        if (!current()) { ctx.close().catch(() => {}); return }
+        call = await startGeminiLive({ ...data, ctx, hasMic, ...handlers, onUsage: u => current() && setUsage(u) })
+      } else {
+        const { Conversation } = await import('@elevenlabs/client')
+        if (!current()) return
+        call = await Conversation.startSession({ signedUrl: data.signedUrl, ...handlers })
+      }
       if (!current()) { call.endSession().catch(() => {}); return }
       callRef.current = call
       setStatus('live')
     } catch (e) {
+      ctx?.close?.().catch(() => {})
       if (!current()) return
       setStatus('idle')
       setError(
@@ -85,14 +115,15 @@ export default function VoiceAgentDemo({ agents, whatsappUrl }) {
 
   return (
     <div className="va">
-      <div className="va-tabs" role="group" aria-label="डेमो छान्नुहोस्">
+      {heading && <h2 className="va-head">{heading}</h2>}
+      {agents.length > 1 && <div className="va-tabs" role="group" aria-label="डेमो छान्नुहोस्">
         {agents.map(a => (
           <button key={a.slug} type="button" aria-pressed={a.slug === slug} disabled={busy}
             onClick={() => { setSlug(a.slug); setStatus('idle'); setLines([]); setError('') }}>
             {a.title}<small>{a.titleEn}</small>
           </button>
         ))}
-      </div>
+      </div>}
 
       <div className="va-stage">
         <div className={`va-bars ${status === 'live' ? (speaking ? 'talk' : 'listen') : ''}`} aria-hidden="true">
@@ -118,7 +149,7 @@ export default function VoiceAgentDemo({ agents, whatsappUrl }) {
 
       {!busy && (
         <p className="va-note" id="va-note">
-          तपाईं एआईसँग कुरा गर्दै हुनुहुन्छ, मान्छेसँग होइन। कल रेकर्ड हुन्छ। आवाज र कुराकानी ElevenLabs, Google
+          तपाईं एआईसँग कुरा गर्दै हुनुहुन्छ, मान्छेसँग होइन। कल रेकर्ड हुन्छ। आवाज र कुराकानी {engine === 'gemini' ? 'Google' : 'ElevenLabs, Google'}{' '}
           र उनीहरूका सेवा प्रदायकले प्रोसेस गर्छन्। आफ्नो निजी विवरण नभन्नुहोस्। <a href="/privacy-policy">Privacy Policy</a>
           <br />एआईसँग कुरा गर्न मन छैन? <a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp मा लेख्नुहोस्</a>
         </p>
@@ -132,7 +163,28 @@ export default function VoiceAgentDemo({ agents, whatsappUrl }) {
 
       {error && <p className="va-err" role="alert">{error}</p>}
 
+      {testMode && engine === 'gemini' && status === 'live' && (
+        <form className="va-type" onSubmit={e => {
+          e.preventDefault()
+          const text = typed.trim()
+          if (!text) return
+          callRef.current?.sendText(text); setTyped('')
+          setLines(l => [...l, { who: 'you', text }])
+        }}>
+          <input value={typed} onChange={e => setTyped(e.target.value)} maxLength={300} placeholder="वा यहाँ लेख्नुहोस्" aria-label="प्रश्न लेख्नुहोस्" />
+          <button>पठाउनुहोस्</button>
+        </form>
+      )}
+      {testMode && usage && (
+        <p className="va-cost">Estimated cost so far: ${usage.usd.toFixed(4)} (Rs {(usage.usd * 148).toFixed(2)}). Rs {(usage.usd * 148 / Math.max(usage.seconds, 1) * 60).toFixed(2)} a minute</p>
+      )}
+
       <style jsx>{`
+        .va-head{font-size:20px;margin-bottom:6px}
+        .va-type{display:flex;gap:8px;margin-top:12px}
+        .va-type input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #c9c9d0;border-radius:10px}
+        .va-type button{font:inherit;font-weight:700;padding:0 14px;border:0;border-radius:10px;background:#1d1d1f;color:#fff;cursor:pointer}
+        .va-cost{font-size:14px;color:#44444a;margin-top:12px}
         .va{background:#fff;border:1.5px solid #e8e8ed;border-radius:20px;padding:20px;box-shadow:0 18px 50px rgba(29,29,31,.09);text-align:left}
         .va-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
         .va-tabs button{font:inherit;font-weight:700;font-size:15px;padding:10px;border-radius:12px;border:1.5px solid #e8e8ed;background:#fff;color:#1d1d1f;cursor:pointer}

@@ -2,6 +2,7 @@
 import fetch from 'node-fetch'
 import { createRedisClient } from '../../../lib/redis'
 import { getVoiceAgent } from '../../../lib/voiceAgents'
+import { GEMINI_LIVE_MODEL, tokenRequest } from '../../../lib/geminiLiveAgent'
 import { WHATSAPP_URL } from '../../../lib/knowledge'
 
 // Preview deployments get more tries so the owner can test.
@@ -19,6 +20,11 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
 
   const agent = getVoiceAgent(req.body?.agent)
+  // The Gemini version is a private test. It never runs on the live site.
+  const gemini = req.body?.engine === 'gemini'
+  if (gemini && (process.env.VERCEL_ENV === 'production' || req.body.agent !== 'travel')) {
+    return res.status(400).json({ error: 'Unknown demo.' })
+  }
   if (!agent) return res.status(400).json({ error: 'Unknown demo.' })
   if (req.body?.consent !== true) return res.status(400).json({ error: 'पहिले सहमति दिनुहोस्।' })
 
@@ -46,6 +52,27 @@ export default async function handler(req, res) {
     // No limit check means no call: each call costs money.
     console.error('agent session limit error:', e.message)
     return res.status(503).json({ error: BUSY, whatsapp: WHATSAPP_URL })
+  }
+
+  if (gemini) {
+    try {
+      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/auth_tokens', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.SWORAIAPIKEY || '' },
+        body: JSON.stringify(tokenRequest()),
+      })
+      const data = await r.json().catch(() => ({}))
+      if (!r.ok || !data.name) {
+        console.error('gemini live token error:', r.status, String(data?.error?.message || '').slice(0, 300))
+        await giveBack()
+        return res.status(502).json({ error: BUSY, whatsapp: WHATSAPP_URL })
+      }
+      return res.status(200).json({ token: data.name, model: GEMINI_LIVE_MODEL })
+    } catch (e) {
+      console.error('gemini live session error:', e.message)
+      await giveBack()
+      return res.status(502).json({ error: BUSY, whatsapp: WHATSAPP_URL })
+    }
   }
 
   try {
