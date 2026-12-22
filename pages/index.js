@@ -247,7 +247,7 @@ const filtered = ALL_VOICES.filter(v => {
         .play-btn{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;flex-shrink:0;transition:all .15s;font-size:12px;margin-left:auto}
         .filter-btn{padding:8px 20px;border-radius:24px;border:1.5px solid #e8e8ed;background:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;font-family:'Sora',sans-serif;color:#555}
         .filter-btn.on{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
-        .lang-btn{background:transparent;border:1.5px solid rgba(255,255,255,.3);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:'Sora',sans-serif;color:rgba(255,255,255,.8)}
+        .lang-btn{background:transparent;border:1.5px solid #d2d2d7;border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:'Sora',sans-serif;color:#555}
         .lang-btn:hover,.lang-btn.on{background:#DC143C;border-color:#DC143C;color:#fff}
         .lang-btn-scroll{border-color:#e0e0e0;color:#555}
         .lang-btn-scroll:hover,.lang-btn-scroll.on{background:#DC143C;border-color:#DC143C;color:#fff}
@@ -275,6 +275,7 @@ const filtered = ALL_VOICES.filter(v => {
         .sw-pan{animation:swPan 8s ease-in-out infinite alternate}
         .sw-wave{transform-origin:center bottom;animation:swWave 1.1s ease-in-out infinite}
         @media (max-width:900px){.nav-wide{display:none}}
+        @media (max-width:768px){.hero-voice-card{gap:6px!important}.hero-voice-card .play-btn{width:28px;height:28px;font-size:10px}}
         @media (prefers-reduced-motion:reduce){
           .sw-bar,.sw-ready,.sw-dot,.sw-wave,.sw-layer,.sw-w,.sw-play,.sw-pan{animation:none!important}
         }
@@ -329,7 +330,7 @@ const filtered = ALL_VOICES.filter(v => {
         </div>
 
         {/* Two column layout */}
-        <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr',gap:isMobile?24:48,alignItems:'center',width:'100%',maxWidth:1100,position:'relative',zIndex:1,marginTop:32}}>
+        <div style={{display:'grid',gridTemplateColumns:isMobile?'minmax(0,1fr)':'1fr 1fr',gap:isMobile?24:48,alignItems:'center',width:'100%',maxWidth:1100,position:'relative',zIndex:1,marginTop:32}}>
 
           {/* LEFT */}
           <div>
@@ -346,6 +347,17 @@ const filtered = ALL_VOICES.filter(v => {
   <strong style={{color:'#1d1d1f'}}>TikToks, Reels, YouTube videos, and ads</strong>.
   Studio-grade narration in under 10 seconds — without expensive recording gear or robotic accents.
 </p>
+            {/* Voice agents: phones only, because the phone menu has no room for the link */}
+            {isMobile && (
+              <Link href="/agents" style={{display:'flex',alignItems:'center',gap:12,background:'#1d1d1f',borderRadius:14,padding:'14px 16px',marginBottom:12,textDecoration:'none'}}>
+                <span style={{fontSize:22,flexShrink:0}} aria-hidden="true">📞</span>
+                <span style={{flex:1,minWidth:0}}>
+                  <span style={{display:'block',fontSize:14,fontWeight:800,color:'#fff'}}>New: AI Voice Agents for business</span>
+                  <span style={{display:'block',fontSize:12.5,color:'rgba(255,255,255,.8)',marginTop:3,fontWeight:500}}>Answers your customers in Nepali. Talk to it free.</span>
+                </span>
+                <span style={{color:'#fff',fontSize:18,fontWeight:800,flexShrink:0}} aria-hidden="true">→</span>
+              </Link>
+            )}
             {/* Music announcement */}
           <div style={{display:'flex',alignItems:'center',gap:12,background:'linear-gradient(135deg,#5B2D9E,#7B3FBE)',border:'1px solid rgba(107,63,190,.4)',borderRadius:14,padding:'14px 20px',marginBottom:20,flexWrap:'wrap',boxShadow:'0 4px 20px rgba(107,63,190,.25)'}}>
               <span style={{fontSize:22,flexShrink:0}}>🎵</span>
@@ -374,7 +386,7 @@ const filtered = ALL_VOICES.filter(v => {
                 ▶ &nbsp;Test Demo Below — Click Any Voice
               </div>
             </div>
-            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:isMobile?6:10,width:'100%'}}>
+            <div style={{display:'grid',gridTemplateColumns:isMobile?'repeat(2,minmax(0,1fr))':'1fr 1fr',gap:isMobile?6:10,width:'100%'}}>
             {FEATURED_VOICES.map((v,i)=>(
               <div
                 key={v.voice_id}
@@ -382,7 +394,7 @@ const filtered = ALL_VOICES.filter(v => {
                 onClick={()=>playPreview(v.voice_id)}
                 style={{animation:`fadeUp .6s ease ${i*0.08}s both`,padding:isMobile?'10px 8px':'16px 18px'}}
               >
-                <div style={{width:isMobile?44:64,height:isMobile?44:64,borderRadius:14,overflow:'hidden',flexShrink:0,border:'2px solid rgba(220,20,60,.1)'}}>
+                <div style={{width:isMobile?36:64,height:isMobile?36:64,borderRadius:isMobile?10:14,overflow:'hidden',flexShrink:0,border:'2px solid rgba(220,20,60,.1)'}}>
                   <img
                     src={v.photo}
                     alt={v.name}
@@ -392,8 +404,8 @@ const filtered = ALL_VOICES.filter(v => {
                 </div>
                               <div style={{flex:1,minWidth:0}}>
                   <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
-                    <div style={{fontSize:13,fontWeight:700,color:'#1d1d1f',lineHeight:1.2,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.name}</div>
-                    {v.badge && <span style={{fontSize:10,fontWeight:700,background:'#fff3f5',color:'#DC143C',borderRadius:6,padding:'2px 6px',whiteSpace:'nowrap'}}>{v.badge}</span>}
+                    <div style={{fontSize:isMobile?12:13,fontWeight:700,color:'#1d1d1f',lineHeight:1.2,overflow:isMobile?'visible':'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.name}</div>
+                    {v.badge && <span style={{fontSize:10,fontWeight:700,background:'#fff3f5',color:'#DC143C',borderRadius:6,padding:'2px 6px',whiteSpace:isMobile?'normal':'nowrap'}}>{v.badge}</span>}
                   </div>
                   <div style={{fontSize:11,color:'#999',marginTop:1}}>{v.label}</div>
                 </div>
