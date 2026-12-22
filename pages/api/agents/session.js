@@ -16,6 +16,8 @@ const LIMITS = {
 // Premium demos use the same ElevenLabs credits as paying voiceover customers.
 // Below this many credits the Premium demo pauses, so customers never run out because of it.
 const RESERVED_CREDITS = 15000
+// Used when the balance cannot be read (the ElevenLabs key needs the "User: Read" permission for that).
+const PREMIUM_CALLS_IF_BALANCE_UNKNOWN = 3
 
 const BUSY = 'अहिले डेमो चलेन। एकछिनपछि फेरि कोसिस गर्नुहोस्।'
 
@@ -44,14 +46,14 @@ export default async function handler(req, res) {
   if (req.body?.consent !== true) return res.status(400).json({ error: 'पहिले सहमति दिनुहोस्।' })
 
   const day = new Date().toISOString().slice(0, 10)
+  let callsPerDay = LIMITS[plan].all
   if (plan === 'premium') {
-    try {
-      if (await creditsLeft() < RESERVED_CREDITS) {
-        return res.status(503).json({ code: 'premium_paused', error: 'प्रिमियम डेमो अहिले बन्द छ। रेगुलर चलाउनुहोस्।' })
-      }
-    } catch (e) {
-      // Unknown balance means no call: better a paused demo than customers without credits.
-      console.error('agent credit check error:', e.message)
+    const left = await creditsLeft().catch(e => {
+      console.warn('agent credit check:', e.message)
+      return null
+    })
+    if (left === null) callsPerDay = PREMIUM_CALLS_IF_BALANCE_UNKNOWN
+    else if (left < RESERVED_CREDITS) {
       return res.status(503).json({ code: 'premium_paused', error: 'प्रिमियम डेमो अहिले बन्द छ। रेगुलर चलाउनुहोस्।' })
     }
   }
@@ -68,7 +70,7 @@ export default async function handler(req, res) {
     }
     const all = await redis.incr(globalKey)
     if (all === 1) await redis.expire(globalKey, 60 * 60 * 30)
-    if (all > LIMITS[plan].all) {
+    if (all > callsPerDay) {
       return res.status(429).json({ code: 'day_limit', error: 'आज धेरैले डेमो चलाए। भोलि फेरि आउनुहोस् वा WhatsApp गर्नुहोस्।', whatsapp: WHATSAPP_URL })
     }
     // A call that never started must not use up the visitor's tries.
