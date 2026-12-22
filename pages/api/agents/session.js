@@ -2,7 +2,7 @@
 import fetch from 'node-fetch'
 import { createRedisClient } from '../../../lib/redis'
 import { getVoiceAgent } from '../../../lib/voiceAgents'
-import { GEMINI_LIVE_MODEL, tokenRequest } from '../../../lib/geminiLiveAgent'
+import { pickModel, tokenRequest } from '../../../lib/geminiLiveAgent'
 import { WHATSAPP_URL } from '../../../lib/knowledge'
 
 // Preview deployments get more tries so the owner can test.
@@ -59,7 +59,7 @@ export default async function handler(req, res) {
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/auth_tokens', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.SWORAIAPIKEY || '' },
-        body: JSON.stringify(tokenRequest()),
+        body: JSON.stringify(tokenRequest({ model: req.body.model, voice: req.body.voice })),
       })
       const data = await r.json().catch(() => ({}))
       if (!r.ok || !data.name) {
@@ -67,7 +67,7 @@ export default async function handler(req, res) {
         await giveBack()
         return res.status(502).json({ error: BUSY, whatsapp: WHATSAPP_URL })
       }
-      return res.status(200).json({ token: data.name, model: GEMINI_LIVE_MODEL })
+      return res.status(200).json({ token: data.name, model: pickModel(req.body.model) })
     } catch (e) {
       console.error('gemini live session error:', e.message)
       await giveBack()

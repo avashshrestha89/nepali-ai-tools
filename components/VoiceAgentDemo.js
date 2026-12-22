@@ -4,7 +4,7 @@ import { MAX_CALL_SECONDS } from '../lib/voiceAgents'
 const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
 // `engine`, `heading` and `testMode` are only used by the private /agents-test page.
-export default function VoiceAgentDemo({ agents, whatsappUrl, engine = 'elevenlabs', heading, testMode = false }) {
+export default function VoiceAgentDemo({ agents, whatsappUrl, engine = 'elevenlabs', heading, testMode = false, options = null, children = null }) {
   const [slug, setSlug] = useState(agents[0].slug)
   const [status, setStatus] = useState('idle') // idle | connecting | live | ended
   const [speaking, setSpeaking] = useState(false)
@@ -52,7 +52,7 @@ export default function VoiceAgentDemo({ agents, whatsappUrl, engine = 'elevenla
       const res = await fetch('/api/agents/session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ agent: slug, consent: true, engine }),
+        body: JSON.stringify({ agent: slug, consent: true, engine, ...options }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw Object.assign(new Error(data.error), { shown: true })
@@ -116,6 +116,7 @@ export default function VoiceAgentDemo({ agents, whatsappUrl, engine = 'elevenla
   return (
     <div className="va">
       {heading && <h2 className="va-head">{heading}</h2>}
+      {children && <fieldset disabled={busy} className="va-opts">{children}</fieldset>}
       {agents.length > 1 && <div className="va-tabs" role="group" aria-label="डेमो छान्नुहोस्">
         {agents.map(a => (
           <button key={a.slug} type="button" aria-pressed={a.slug === slug} disabled={busy}
@@ -181,6 +182,7 @@ export default function VoiceAgentDemo({ agents, whatsappUrl, engine = 'elevenla
 
       <style jsx>{`
         .va-head{font-size:20px;margin-bottom:6px}
+        .va-opts{border:0;padding:0;margin:8px 0 0;min-width:0}
         .va-type{display:flex;gap:8px;margin-top:12px}
         .va-type input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #c9c9d0;border-radius:10px}
         .va-type button{font:inherit;font-weight:700;padding:0 14px;border:0;border-radius:10px;background:#1d1d1f;color:#fff;cursor:pointer}
