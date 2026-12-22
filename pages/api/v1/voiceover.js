@@ -6,6 +6,7 @@
 // Returns: MP3 audio file
 
 import { Redis } from '@upstash/redis'
+import { isFrozen, FROZEN_MESSAGE } from '../../../lib/freeze'
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
@@ -76,6 +77,7 @@ export default async function handler(req, res) {
   const raw = await redis.get(`user:${email}`)
   if (!raw) return res.status(404).json({ error: 'User account not found.' })
   const user = typeof raw === 'string' ? JSON.parse(raw) : raw
+  if (isFrozen(user)) return res.status(403).json({ error: FROZEN_MESSAGE })
   const credits = user.credits || 0
 
   if (credits < VOICEOVER_CREDIT_COST) {

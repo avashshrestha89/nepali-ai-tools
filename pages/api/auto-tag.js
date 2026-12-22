@@ -2,6 +2,7 @@ import { trialBlocksFeature, TRIAL_FEATURE_BLOCKED_MESSAGE } from '../../lib/tri
 import { Redis } from '@upstash/redis'
 import { stripTags, wordsOnly, AUTO_TAGS } from '../../lib/tags'
 import { callGemini, busyMessage } from '../../lib/gemini'
+import { isFrozen, FROZEN_MESSAGE } from '../../lib/freeze'
 
 export const config = { maxDuration: 120 }
 
@@ -54,6 +55,7 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Please try again in a moment.' })
   }
   if (!user) return res.status(401).json({ error: 'Account not found.' })
+  if (isFrozen(user)) return res.status(403).json({ code: 'ACCOUNT_FROZEN', error: FROZEN_MESSAGE })
   if (user.isPendingPayment) return res.status(403).json({ error: 'Your account is pending activation.' })
   if (trialBlocksFeature(user)) return res.status(403).json({ error: TRIAL_FEATURE_BLOCKED_MESSAGE })
 

@@ -167,6 +167,11 @@ const [sortDirection, setSortDirection] = useState('desc')
   const [rmStatus, setRmStatus] = useState('idle')
   const [rmResult, setRmResult] = useState(null)
 
+  // Freeze / unfreeze
+  const [frzEmail, setFrzEmail] = useState('')
+  const [frzStatus, setFrzStatus] = useState('idle')
+  const [frzResult, setFrzResult] = useState(null)
+
   // Set Legacy Status
   const [legacyEmail, setLegacyEmail] = useState('')
   const [legacyStatus, setLegacyStatus] = useState('idle')
@@ -218,6 +223,25 @@ const [sortDirection, setSortDirection] = useState('desc')
       if (res.ok) setRmAmount('')
     } catch (err) { setRmResult({ success: false, error: err.message }) }
     setRmStatus('idle')
+  }
+
+  async function handleFreeze(frozen) {
+    if (!frzEmail) return
+    const ask = frozen
+      ? `Put ${frzEmail} on hold? They keep their credits and can see them, but cannot generate.`
+      : `Unlock ${frzEmail}?`
+    if (!window.confirm(ask)) return
+    setFrzStatus('loading'); setFrzResult(null)
+    try {
+      const res = await fetch('/api/freeze-account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: frzEmail, frozen, adminPassword: password }),
+      })
+      const data = await res.json()
+      setFrzResult(res.ok ? { success: true, ...data } : { success: false, error: data.error })
+    } catch (err) { setFrzResult({ success: false, error: err.message }) }
+    setFrzStatus('idle')
   }
 
   async function handleGenerateKey(e) {
@@ -359,6 +383,40 @@ async function handleSetLegacy(action) {
         )}
       </div>
 
+      {/* ── FREEZE ACCOUNT ── */}
+      <div style={{background:'#fff',borderRadius:20,padding:'36px 32px',width:'100%',maxWidth:440,boxShadow:'0 24px 60px rgba(0,0,0,.3)'}}>
+        <div style={{textAlign:'center',marginBottom:28}}>
+          <div style={{fontSize:22,fontWeight:800,background:'linear-gradient(135deg,#FF9500,#FFCC00)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',letterSpacing:'2px',marginBottom:4}}>SWOR AI</div>
+          <div style={{fontSize:13,color:'#999'}}>Admin — Hold / Unlock Account</div>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:12}}>
+          <div>
+            <label style={labelStyle}>Customer Email</label>
+            <input type="email" placeholder="customer@email.com" value={frzEmail} onChange={e=>setFrzEmail(e.target.value)} style={inputStyle}/>
+          </div>
+          <div style={{fontSize:12,color:'#888'}}>On hold: the customer still sees their credits but cannot generate voice, Voice Changer, Auto tag or music. Credits are never changed. Uses the admin password entered above.</div>
+          <div style={{display:'flex',gap:10}}>
+            <button type="button" onClick={()=>handleFreeze(true)} disabled={frzStatus==='loading'||!password||!frzEmail}
+              style={{flex:1,background:frzStatus==='loading'||!password||!frzEmail?'#ccc':'#FF9500',color:'#fff',border:'none',padding:'13px',borderRadius:10,fontSize:15,fontWeight:700,cursor:frzStatus==='loading'||!password||!frzEmail?'not-allowed':'pointer'}}>
+              Put on hold
+            </button>
+            <button type="button" onClick={()=>handleFreeze(false)} disabled={frzStatus==='loading'||!password||!frzEmail}
+              style={{flex:1,background:frzStatus==='loading'||!password||!frzEmail?'#ccc':'#1A9E6A',color:'#fff',border:'none',padding:'13px',borderRadius:10,fontSize:15,fontWeight:700,cursor:frzStatus==='loading'||!password||!frzEmail?'not-allowed':'pointer'}}>
+              Unlock
+            </button>
+          </div>
+        </div>
+        {frzResult&&(
+          <div style={{marginTop:14,padding:'14px',borderRadius:10,background:frzResult.success?'#F0FAF5':'#FFF0F0',border:`1px solid ${frzResult.success?'#1A9E6A':'#FFB8B8'}`}}>
+            {frzResult.success?(
+              <div style={{fontSize:13,color:'#1A9E6A',lineHeight:1.7}}>✅ <strong>{frzResult.message}</strong></div>
+            ):(
+              <div style={{fontSize:13,color:'#CC3333'}}>❌ {frzResult.error}</div>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* ── CHECK USER BALANCE ── */}
       <div style={{background:'#fff',borderRadius:20,padding:'36px 32px',width:'100%',maxWidth:440,boxShadow:'0 24px 60px rgba(0,0,0,.3)'}}>
         <div style={{textAlign:'center',marginBottom:28}}>
@@ -389,6 +447,8 @@ async function handleSetLegacy(action) {
                 </div>
                 {[
                   {label:'Credits',value:`${checkResult.credits} Swor Credits`,color: checkResult.credits > 0 ? '#1A9E6A' : '#CC3333'},
+                  {label:'Account',value:checkResult.frozen ? '⏸ On hold (cannot generate)' : 'Active',color: checkResult.frozen ? '#FF9500' : '#1A9E6A'},
+                  {label:'Plan',value:checkResult.plan || 'none'},
                   {label:'Tier',value:checkResult.tier || 'beta'},
                   {label:'Beta Active',value:checkResult.betaActive ? `✅ Yes (${checkResult.betaRemaining} gens left)` : '❌ No'},
                   {label:'Founders Status',value:checkResult.isFounder ? '🏆 Yes' : 'No'},

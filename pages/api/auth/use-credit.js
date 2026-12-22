@@ -1,5 +1,6 @@
 import { Redis } from '@upstash/redis'
 import { isTrialExpired, trialBlocksFeature, TRIAL_FEATURE_BLOCKED_MESSAGE } from '../../../lib/trial'
+import { isFrozen, FROZEN_MESSAGE } from '../../../lib/freeze'
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
@@ -33,6 +34,10 @@ const raw = await redis.get(`user:${email}`)
     if (!raw) return res.status(401).json({ error: 'User not found' })
 
     const user = typeof raw === 'string' ? JSON.parse(raw) : raw
+
+    if (isFrozen(user)) {
+      return res.status(403).json({ error: FROZEN_MESSAGE, code: 'ACCOUNT_FROZEN' })
+    }
 
     if (isTrialExpired(user)) {
       return res.status(403).json({ error: 'Your free trial has ended. Buy a pack to keep going.', code: 'TRIAL_EXPIRED' })

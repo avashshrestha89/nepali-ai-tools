@@ -1,4 +1,5 @@
 import { Redis } from '@upstash/redis'
+import { isFrozen } from '../../lib/freeze'
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
@@ -40,6 +41,8 @@ export default async function handler(req, res) {
       success: true,
       email: user.email,
       credits: user.credits || 0,
+      frozen: isFrozen(user),
+      plan: user.plan || null,
       tier: user.tier || 'beta',
       betaActive: user.betaActive || false,
       betaRemaining,
