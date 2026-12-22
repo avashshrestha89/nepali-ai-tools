@@ -98,7 +98,7 @@ export default function VoiceAgentDemo({ agents: allAgents, whatsappUrl, lang = 
           audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
         })
       } catch (e) {
-        if (!(testMode && engine === 'gemini' && e?.name === 'NotFoundError')) throw e // the test page also works by typing
+        if (!(testMode && e?.name === 'NotFoundError')) throw e // the test page can check a session without a mic
       }
       if (!current()) { freeMic(); ctx?.close().catch(() => {}); return }
       const res = await fetch('/api/agents/session', {
