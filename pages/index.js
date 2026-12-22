@@ -347,26 +347,15 @@ const filtered = ALL_VOICES.filter(v => {
   <strong style={{color:'#1d1d1f'}}>TikToks, Reels, YouTube videos, and ads</strong>.
   Studio-grade narration in under 10 seconds — without expensive recording gear or robotic accents.
 </p>
-            {/* Voice agents: phones only, because the phone menu has no room for the link */}
-            {isMobile && (
-              <Link href="/agents" style={{display:'flex',alignItems:'center',gap:12,background:'#1d1d1f',borderRadius:14,padding:'14px 16px',marginBottom:12,textDecoration:'none'}}>
-                <span style={{fontSize:22,flexShrink:0}} aria-hidden="true">📞</span>
-                <span style={{flex:1,minWidth:0}}>
-                  <span style={{display:'block',fontSize:14,fontWeight:800,color:'#fff'}}>New: AI Voice Agents for business</span>
-                  <span style={{display:'block',fontSize:12.5,color:'rgba(255,255,255,.8)',marginTop:3,fontWeight:500}}>Answers your customers in Nepali. Talk to it free.</span>
-                </span>
-                <span style={{color:'#fff',fontSize:18,fontWeight:800,flexShrink:0}} aria-hidden="true">→</span>
-              </Link>
-            )}
-            {/* Music announcement */}
-          <div style={{display:'flex',alignItems:'center',gap:12,background:'linear-gradient(135deg,#5B2D9E,#7B3FBE)',border:'1px solid rgba(107,63,190,.4)',borderRadius:14,padding:'14px 20px',marginBottom:20,flexWrap:'wrap',boxShadow:'0 4px 20px rgba(107,63,190,.25)'}}>
-              <span style={{fontSize:22,flexShrink:0}}>🎵</span>
-              <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:isMobile?13:15,fontWeight:800,color:'#fff',letterSpacing:'-0.3px'}}>Now also: Generate original Nepali music</div>
-                <div style={{fontSize:isMobile?12:14,color:'rgba(255,255,255,.8)',marginTop:3,fontWeight:500}}>Type a prompt. Get a royalty-free Nepali song in seconds.</div>
-              </div>
-              <Link href="/tool"><button style={{background:'#fff',color:'#6B3FBE',border:'none',padding:'8px 16px',borderRadius:8,fontSize:13,fontWeight:800,cursor:'pointer',flexShrink:0,whiteSpace:'nowrap'}}>Try Free Music →</button></Link>
-            </div>
+            {/* Voice agents */}
+            <Link href="/agents" style={{display:'flex',alignItems:'center',gap:12,background:'#1d1d1f',borderRadius:14,padding:'14px 16px',marginBottom:20,textDecoration:'none'}}>
+              <span style={{fontSize:22,flexShrink:0}} aria-hidden="true">📞</span>
+              <span style={{flex:1,minWidth:0}}>
+                <span style={{display:'block',fontSize:14,fontWeight:800,color:'#fff'}}>New: AI Voice Agents for business</span>
+                <span style={{display:'block',fontSize:12.5,color:'rgba(255,255,255,.8)',marginTop:3,fontWeight:500}}>Answers your customers in Nepali. Talk to it free.</span>
+              </span>
+              <span style={{color:'#fff',fontSize:18,fontWeight:800,flexShrink:0}} aria-hidden="true">→</span>
+            </Link>
             <div className="fu fu4" style={{display:'flex',gap:12,flexWrap:'wrap',marginBottom:20}}>
               <Link href="/tool"><button className="btn-primary">🎙️ Generate Free Nepali Voiceover →</button></Link>
               <a href="#homepage-demo"><button className="btn-secondary">▶ Listen to Sample</button></a>
