@@ -75,7 +75,7 @@ export default function Terms() {
           <li>Corporate presentations and internal communications</li>
           <li>Educational content and e-learning platforms</li>
         </ul>
-        <p>The AI voices used on Swor AI are licensed from ElevenLabs and are cleared for commercial use under their terms of service.</p>
+        <p>The AI voices used on Swor AI are licensed from our third-party voice technology provider and are cleared for commercial use under their terms of service.</p>
 
         <h2>6. Acceptable Use Policy</h2>
         <p>You agree NOT to use Swor AI to generate content that:</p>
@@ -105,7 +105,7 @@ export default function Terms() {
         </ul>
 
         <h2>9. Service Availability</h2>
-        <p>We strive to maintain 99% uptime but do not guarantee uninterrupted service. We are not liable for any loss or damage caused by temporary service unavailability, including but not limited to scheduled maintenance, API outages from third-party providers (ElevenLabs, Vercel, Upstash), or force majeure events.</p>
+        <p>We strive to maintain 99% uptime but do not guarantee uninterrupted service. We are not liable for any loss or damage caused by temporary service unavailability, including but not limited to scheduled maintenance, API outages from third-party providers (our voice technology provider, Vercel, Upstash), or force majeure events.</p>
 
         <h2>10. Limitation of Liability</h2>
         <p>Swor AI and MeroAD.ai shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the platform. Our maximum liability to you for any claim shall not exceed the amount you paid for the credit pack in the most recent transaction.</p>
