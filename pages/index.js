@@ -311,7 +311,6 @@ const filtered = ALL_VOICES.filter(v => {
   <a href="#pricing" style={{fontSize:13,fontWeight:600,color:'#555',textDecoration:'none',marginRight:4}}>Pricing</a>
   <a className="nav-wide" href="#faq" style={{fontSize:13,fontWeight:600,color:'#555',textDecoration:'none',marginRight:4}}>FAQ</a>
   <Link className="nav-wide" href="/elevenlabs-alternative-nepal" style={{fontSize:13,fontWeight:600,color:'#555',textDecoration:'none',marginRight:4}}>Compare</Link>
-  <Link href="/agents" style={{fontSize:13,fontWeight:600,color:'#555',textDecoration:'none',marginRight:4,whiteSpace:'nowrap'}}>Voice Agents</Link>
   <Link href="/for-business"><button style={{background:'#7B2FBE',color:'#fff',border:'none',padding:'9px 20px',borderRadius:10,fontSize:13,fontWeight:700,cursor:'pointer',marginRight:4}}>For Business</button></Link>
 </>}
 {!isMobile && <Link href="/reviews"><button style={{background:'transparent',color:'#555',border:'1.5px solid #e8e8ed',padding:isMobile?'7px 12px':'9px 20px',borderRadius:10,fontSize:isMobile?11:13,fontWeight:700,cursor:'pointer',marginRight:4}}>Reviews</button></Link>}
@@ -347,15 +346,6 @@ const filtered = ALL_VOICES.filter(v => {
   <strong style={{color:'#1d1d1f'}}>TikToks, Reels, YouTube videos, and ads</strong>.
   Studio-grade narration in under 10 seconds — without expensive recording gear or robotic accents.
 </p>
-            {/* Voice agents */}
-            <Link href="/agents" style={{display:'flex',alignItems:'center',gap:12,background:'#1d1d1f',borderRadius:14,padding:'14px 16px',marginBottom:20,textDecoration:'none'}}>
-              <span style={{fontSize:22,flexShrink:0}} aria-hidden="true">📞</span>
-              <span style={{flex:1,minWidth:0}}>
-                <span style={{display:'block',fontSize:14,fontWeight:800,color:'#fff'}}>New: AI Voice Agents for business</span>
-                <span style={{display:'block',fontSize:12.5,color:'rgba(255,255,255,.8)',marginTop:3,fontWeight:500}}>Answers your customers in Nepali. Ask for a free demo.</span>
-              </span>
-              <span style={{color:'#fff',fontSize:18,fontWeight:800,flexShrink:0}} aria-hidden="true">→</span>
-            </Link>
             <div className="fu fu4" style={{display:'flex',gap:12,flexWrap:'wrap',marginBottom:20}}>
               <Link href="/tool"><button className="btn-primary">🎙️ Generate Free Nepali Voiceover →</button></Link>
               <a href="#homepage-demo"><button className="btn-secondary">▶ Listen to Sample</button></a>
@@ -1526,7 +1516,6 @@ const filtered = ALL_VOICES.filter(v => {
           {l:'Voiceover Tool',h:'/voiceover'},
           {l:'AI Music Generator',h:'/music'},
           {l:'Nepali Subtitles',h:'/subtitles'},
-          {l:'Voice Agents',h:'/agents'},
           {l:'For Business',h:'/for-business'},
           {l:'Reviews',h:'/reviews'},
         ].map(s=>(
