@@ -6,8 +6,8 @@ export default function NepaliVoiceGenerator() {
     <>
       <Head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <title>Nepali Voice Generator — Free AI Nepali Voice Online | Swor AI</title>
-<meta name="description" content="Free Nepali AI voice generator online. Convert Nepali Devanagari text to natural speech using 30 premium AI voices. Perfect for TikTok, YouTube, ads and social media. Try free at meroadai.com" />        <meta name="keywords" content="nepali voice generator, nepali ai voice generator, nepali voice generator online, free nepali voice generator, ai nepali voice, nepali voice maker, nepali voice creator" />
+        <title>Nepali Voice Generator: 30+ AI Voices, Try Free | Swor AI</title>
+<meta name="description" content="Turn Nepali Devanagari text into natural speech. Pick from 30+ AI voices for reels, YouTube and ads. Try free, then pay in NPR with eSewa or Khalti." />        <meta name="keywords" content="nepali voice generator, nepali ai voice generator, nepali voice generator online, free nepali voice generator, ai nepali voice, nepali voice maker, nepali voice creator" />
         <link rel="canonical" href="https://meroadai.com/nepali-voice-generator" />
         <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </Head>

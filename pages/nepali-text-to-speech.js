@@ -259,8 +259,8 @@ export default function NepaliTextToSpeech() {
     <>
       <Head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <title>Free Nepali Text to Speech — Nepal&apos;s #1 AI Voice Generator | Swor AI</title>
-        <meta name="description" content="Free Nepali text to speech online. Nepal&apos;s #1 AI Nepali voice generator — 30 natural voices for TikTok, YouTube, documentary, news and ads. Generate professional Nepali voiceover in seconds. Try free at meroadai.com" />
+        <title>Free Nepali Text to Speech, 30+ Natural AI Voices | Swor AI</title>
+        <meta name="description" content="Type Nepali text and get a natural AI voice in seconds. 30+ voices for TikTok, YouTube, news and ads. Try it free, then pay in NPR with eSewa or Khalti." />
         <meta name="keywords" content="nepali text to speech, nepali ai voice generator, nepali voiceover generator, nepali tts free, ai nepali voice, devanagari text to speech, nepali voice generator online, faceless nepali youtube voice, nepali documentary voice, nepali news voiceover ai, nepali reels voiceover, nepali tiktok voiceover, nepali voice without microphone, nepali voice cloning, नेपाली text to speech, नेपाली voiceover, nepali ai music generator, nepali youtube voiceover, nepali ad voiceover" />
         <link rel="canonical" href="https://meroadai.com/nepali-text-to-speech" />
         <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet" />
