@@ -344,7 +344,7 @@ const benefits = [
               },
               {
                 q:'Nepali text to speech र Nepali AI voiceover मा के फरक छ?',
-                a:'Basic text to speech robotic र unnatural सुनिन्छ। Swor AI को Nepali AI voiceover ElevenLabs technology मा built छ — human जस्तो natural, emotional, र expressive। [excited], [whispers], [calm] जस्ता emotion tags पनि use गर्न सकिन्छ।'
+                a:'Basic text to speech robotic र unnatural सुनिन्छ। Swor AI को Nepali AI voiceover latest AI voice technology मा built छ — human जस्तो natural, emotional, र expressive। [excited], [whispers], [calm] जस्ता emotion tags पनि use गर्न सकिन्छ।'
               },
               {
                 q:'एउटा generation मा कति text type गर्न मिल्छ?',
