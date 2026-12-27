@@ -748,6 +748,11 @@ const filtered = ALL_VOICES.filter(v => {
     <span style={{color:'#e8e8ed'}}>|</span>
     <span>✓ <strong style={{color:'#34C759'}}>Subtitles always free</strong></span>
   </div>
+  <div style={{marginTop:14}}>
+    <a href="#mini-pack" style={{display:'inline-block',background:'#0F7A52',color:'#fff',fontSize:13,fontWeight:700,padding:'8px 18px',borderRadius:20,textDecoration:'none'}}>
+      New: start with the Mini Pack, NPR 199 ↓
+    </a>
+  </div>
 </div>
 
 {/* ── CREDIT CALCULATOR ── */}
@@ -856,21 +861,25 @@ const filtered = ALL_VOICES.filter(v => {
 </div>
 
 {/* MINI PACK: small first purchase */}
-<div style={{background:'#fff',border:'1.5px solid rgba(52,199,89,.45)',borderRadius:16,padding:isMobile?'18px 16px':'18px 24px',marginBottom:16,display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:14}}>
-  <div style={{flex:1,minWidth:220}}>
-    <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:4}}>
-      <span style={{fontSize:15,fontWeight:800,color:'#1d1d1f'}}>Mini Pack</span>
-      <span style={{background:'rgba(52,199,89,.12)',color:'#1A9E6A',fontSize:11,fontWeight:700,padding:'3px 10px',borderRadius:20}}>Just want to try?</span>
-    </div>
-    <div style={{fontSize:13,color:'#555',lineHeight:1.6}}>
-      <strong style={{color:'#1d1d1f'}}>NPR 199</strong> for 2,500 credits, about 8 to 10 voiceovers of 30 seconds. All 30 voices. Credits never expire.
+<div id="mini-pack" style={{scrollMarginTop:90,background:'#0F7A52',borderRadius:20,padding:isMobile?'22px 18px':'24px 32px',marginBottom:20,display:'flex',flexDirection:isMobile?'column':'row',alignItems:isMobile?'stretch':'center',gap:isMobile?16:0,color:'#fff',boxShadow:'0 10px 30px rgba(15,122,82,.28)'}}>
+  <div style={{flexShrink:0,paddingRight:isMobile?0:32,textAlign:isMobile?'left':'center',display:'flex',flexDirection:isMobile?'row':'column',alignItems:isMobile?'baseline':'center',gap:isMobile?10:0}}>
+    <div style={{fontFamily:'Sora,sans-serif',fontSize:isMobile?40:48,fontWeight:800,lineHeight:1,letterSpacing:'-1.5px'}}>NPR 199</div>
+    <div style={{fontSize:13,fontWeight:600,color:'rgba(255,255,255,.8)',marginTop:isMobile?0:6}}>one-time</div>
+  </div>
+  <div style={isMobile?{borderTop:'2px dashed rgba(255,255,255,.35)',paddingTop:16}:{alignSelf:'stretch',borderLeft:'2px dashed rgba(255,255,255,.35)',paddingLeft:32,flex:1,display:'flex',flexDirection:'column',justifyContent:'center'}}>
+    <div style={{fontFamily:'Sora,sans-serif',fontSize:isMobile?19:22,fontWeight:800,letterSpacing:'-0.3px',marginBottom:6}}>Mini Pack. Try it for real.</div>
+    <div style={{fontSize:14,lineHeight:1.6,color:'rgba(255,255,255,.88)'}}>
+      2,500 credits, about 8 to 10 voiceovers of 30 seconds. All 30 voices. Credits never expire.
     </div>
   </div>
-  <a href="https://wa.me/19255379425?text=Hi! I want to buy the Swor AI Mini Pack (NPR 199). Nepal: eSewa/Khalti. Please confirm."
-    target="_blank" rel="noreferrer"
-    style={{background:'#25D366',color:'#fff',padding:'11px 22px',borderRadius:10,fontSize:14,fontWeight:700,textDecoration:'none',textAlign:'center',width:isMobile?'100%':'auto'}}>
-    💬 Buy Mini via WhatsApp
-  </a>
+  <div style={{flexShrink:0,paddingLeft:isMobile?0:32,display:'flex',flexDirection:'column',gap:6,alignItems:isMobile?'stretch':'center'}}>
+    <a href="https://wa.me/19255379425?text=Hi! I want to buy the Swor AI Mini Pack (NPR 199). Nepal: eSewa/Khalti. Please confirm."
+      target="_blank" rel="noreferrer"
+      style={{background:'#fff',color:'#0F7A52',padding:'14px 26px',borderRadius:12,fontSize:15,fontWeight:800,textDecoration:'none',textAlign:'center',whiteSpace:'nowrap'}}>
+      💬 Buy Mini on WhatsApp
+    </a>
+    <div style={{fontSize:12,color:'rgba(255,255,255,.8)',textAlign:'center'}}>Credits added within 10 minutes</div>
+  </div>
 </div>
 
  {/* ── 3-COLUMN PRICING GRID ── */}
