@@ -49,9 +49,9 @@ export default function ElevenLabsAlternativeNepal() {
     <>
       <Head>
         <link rel="canonical" href="https://meroadai.com/elevenlabs-alternative-nepal" />
-        <meta name="description" content="Looking for the best ElevenLabs alternative for Nepali text to speech? Swor AI offers 30+ natural Nepali AI voices, NPR pricing via eSewa and Khalti, credits that never expire, and no USD card needed. Compare Swor AI vs ElevenLabs vs Murf AI vs CapCut TTS." />
+        <meta name="description" content="Compare Swor AI with ElevenLabs, Murf AI and CapCut TTS for Nepali voiceover. Pay in NPR with eSewa or Khalti, no USD card, credits never expire." />
         <meta name="keywords" content="elevenlabs alternative nepal, nepali text to speech, best nepali ai voice generator, nepali voiceover tool, esewa khalti ai voice, cheap elevenlabs alternative, nepali tts comparison" />
-        <title>Best ElevenLabs Alternative for Nepal — Swor AI Nepali Text to Speech</title>
+        <title>ElevenLabs Alternative for Nepal: Pay in NPR | Swor AI</title>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
