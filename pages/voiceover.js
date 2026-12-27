@@ -1239,7 +1239,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
               ⚠️ {(billableLength - credits).toLocaleString()} more {(billableLength - credits) === 1 ? 'credit' : 'credits'} needed
             </div>
             <a
-              href={`https://wa.me/19255379425?text=Hi! I want to buy more Swor AI credits to generate my voiceover.`}
+              href={`https://wa.me/19255379425?text=${encodeURIComponent(`Namaste Avash! I want to buy more Swor AI credits to generate my voiceover. My account email: ${(session && session.email) || ''}`)}`}
               target="_blank" rel="noreferrer"
               style={{display:'block',background:'#DC143C',color:'#fff',padding:'8px 12px',borderRadius:8,fontSize:12,fontWeight:700,textAlign:'center',textDecoration:'none'}}>
               💳 Get More Credits →
@@ -1374,13 +1374,23 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
                 {session.trialExpired ? 'Your free trial has ended' : 'You used your free trial credits'}
               </div>
               <div style={{fontSize:13,color:'#6e6e73',lineHeight:1.6}}>
-                Buy Starter to keep going. NPR 499 for 8,000 credits.
+                Pick a pack to keep going. Credits never expire.
               </div>
-              <a href={`https://wa.me/19255379425?text=${encodeURIComponent(`Namaste Avash! I want to buy the Swor AI Starter Pack (NPR 499). My account email: ${session.email || ''}`)}`}
-                target="_blank" rel="noreferrer"
-                style={{display:'inline-block',marginTop:12,background:'#25D366',color:'#fff',padding:'10px 20px',borderRadius:10,fontSize:13,fontWeight:700,textDecoration:'none'}}>
-                Buy Starter on WhatsApp
-              </a>
+              <div style={{display:'flex',flexDirection:'column',gap:8,maxWidth:340,margin:'12px auto 0'}}>
+                <a href={`https://wa.me/19255379425?text=${encodeURIComponent(`Namaste Avash! I want to buy the Swor AI Mini Pack (NPR 199). My account email: ${session.email || ''}`)}`}
+                  target="_blank" rel="noreferrer"
+                  style={{display:'block',background:'#25D366',color:'#fff',padding:'11px 20px',borderRadius:10,fontSize:14,fontWeight:700,textDecoration:'none'}}>
+                  Mini Pack: NPR 199 for 2,500 credits
+                </a>
+                <a href={`https://wa.me/19255379425?text=${encodeURIComponent(`Namaste Avash! I want to buy the Swor AI Starter Pack (NPR 499). My account email: ${session.email || ''}`)}`}
+                  target="_blank" rel="noreferrer"
+                  style={{display:'block',background:'#fff',color:'#128C4A',border:'1.5px solid #25D366',padding:'10px 20px',borderRadius:10,fontSize:14,fontWeight:700,textDecoration:'none'}}>
+                  Starter Pack: NPR 499 for 8,000 credits
+                </a>
+              </div>
+              <div style={{fontSize:12,color:'#6e6e73',marginTop:10,lineHeight:1.5}}>
+                Pay on WhatsApp. We add your credits within 10 minutes (9 am to 9 pm Nepal time).
+              </div>
             </div>
           )}
           {session && session.isPendingPayment && (session.trialUnavailable === 'daily_cap' || session.trialUnavailable === 'ip_cap') && (

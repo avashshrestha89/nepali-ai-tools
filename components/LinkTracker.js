@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { trackBeacon } from '../lib/track'
 
 // Pack names we recognise in a WhatsApp message or a PayPal amount.
-const PACKS = ['YouTube Starter', 'YouTube Pro', 'YouTube Empire', 'Starter', 'Creator', 'Founders', 'Custom']
+const PACKS = ['Mini Pack', 'YouTube Starter', 'YouTube Pro', 'YouTube Empire', 'Starter', 'Creator', 'Founders', 'Custom']
 const PAYPAL_AMOUNTS = { '4.99': 'Starter', '8.99': 'Creator', '19.99': 'Founders', '22.50': 'YouTube Starter', '37.50': 'YouTube Pro', '67.50': 'YouTube Empire' }
 
 // One listener for every WhatsApp and PayPal link on the site, so no page needs editing.
