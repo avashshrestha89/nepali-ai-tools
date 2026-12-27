@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Head from 'next/head'
 
 const PACKS = [
+  { key: 'mini',     label: 'Mini Pack — 2,500 credits (NPR 199)' },
   { key: 'starter',  label: 'Starter Pack — 8,000 credits (NPR 499)' },
   { key: 'creator',  label: 'Creator Pack — 20,000 credits (NPR 999)' },
   { key: 'founders', label: "Founders' Lifetime Pack — 50,000 credits (NPR 2,500) + music bonus" },
@@ -172,6 +173,11 @@ const [sortDirection, setSortDirection] = useState('desc')
   const [frzStatus, setFrzStatus] = useState('idle')
   const [frzResult, setFrzResult] = useState(null)
 
+  // Payments by week
+  const [payStatus, setPayStatus] = useState('idle')
+  const [payReport, setPayReport] = useState(null)
+  const [payError, setPayError] = useState(null)
+
   // Set Legacy Status
   const [legacyEmail, setLegacyEmail] = useState('')
   const [legacyStatus, setLegacyStatus] = useState('idle')
@@ -223,6 +229,20 @@ const [sortDirection, setSortDirection] = useState('desc')
       if (res.ok) setRmAmount('')
     } catch (err) { setRmResult({ success: false, error: err.message }) }
     setRmStatus('idle')
+  }
+
+  async function loadPayments() {
+    setPayStatus('loading'); setPayError(null)
+    try {
+      const res = await fetch('/api/payments-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ adminPassword: password, weeks: 8 }),
+      })
+      const data = await res.json()
+      if (res.ok) setPayReport(data); else { setPayReport(null); setPayError(data.error || 'Failed') }
+    } catch (err) { setPayReport(null); setPayError(err.message) }
+    setPayStatus('idle')
   }
 
   async function handleFreeze(frozen) {
@@ -413,6 +433,42 @@ async function handleSetLegacy(action) {
             ):(
               <div style={{fontSize:13,color:'#CC3333'}}>❌ {frzResult.error}</div>
             )}
+          </div>
+        )}
+      </div>
+
+      {/* ── PAYMENTS BY WEEK ── */}
+      <div style={{background:'#fff',borderRadius:20,padding:'36px 32px',width:'100%',maxWidth:440,boxShadow:'0 24px 60px rgba(0,0,0,.3)'}}>
+        <div style={{textAlign:'center',marginBottom:20}}>
+          <div style={{fontSize:22,fontWeight:800,background:'linear-gradient(135deg,#1A9E6A,#00C7A0)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',letterSpacing:'2px',marginBottom:4}}>SWOR AI</div>
+          <div style={{fontSize:13,color:'#999'}}>Admin — Payments by Week</div>
+        </div>
+        <div style={{fontSize:12,color:'#888',marginBottom:12}}>Counts each standard pack you activate above (not Custom credits). Weeks start Monday, Nepal time. Counting started when this was released, so older payments are not included. "New" means the customer had not paid before. Uses the admin password entered above.</div>
+        <button type="button" onClick={loadPayments} disabled={payStatus==='loading'||!password}
+          style={{width:'100%',background:payStatus==='loading'||!password?'#ccc':'#1A9E6A',color:'#fff',border:'none',padding:'13px',borderRadius:10,fontSize:15,fontWeight:700,cursor:payStatus==='loading'||!password?'not-allowed':'pointer'}}>
+          {payStatus==='loading'?'Loading...':'Show payments →'}
+        </button>
+        {payError&&<div style={{marginTop:14,fontSize:13,color:'#CC3333'}}>❌ {payError}</div>}
+        {payReport&&(
+          <div style={{marginTop:16}}>
+            <table style={{width:'100%',borderCollapse:'collapse',fontSize:13}}>
+              <thead>
+                <tr style={{textAlign:'left',color:'#888',fontSize:11,textTransform:'uppercase',letterSpacing:'0.06em'}}>
+                  <th style={{padding:'6px 4px'}}>Week of</th><th style={{padding:'6px 4px'}}>Paid</th><th style={{padding:'6px 4px'}}>New</th><th style={{padding:'6px 4px'}}>Returning</th><th style={{padding:'6px 4px',textAlign:'right'}}>NPR</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...payReport.weeks].reverse().map(w=>(
+                  <tr key={w.weekStart} style={{borderTop:'1px solid #eee'}}>
+                    <td style={{padding:'7px 4px'}}>{w.weekStart}</td><td style={{padding:'7px 4px'}}>{w.payments}</td><td style={{padding:'7px 4px'}}>{w.newCustomers}</td><td style={{padding:'7px 4px'}}>{w.returning}</td><td style={{padding:'7px 4px',textAlign:'right'}}>{w.npr.toLocaleString()}</td>
+                  </tr>
+                ))}
+                <tr style={{borderTop:'2px solid #ccc',fontWeight:700}}>
+                  <td style={{padding:'8px 4px'}}>Total</td><td style={{padding:'8px 4px'}}>{payReport.totals.payments}</td><td style={{padding:'8px 4px'}}>{payReport.totals.newCustomers}</td><td style={{padding:'8px 4px'}}>{payReport.totals.returning}</td><td style={{padding:'8px 4px',textAlign:'right'}}>{payReport.totals.npr.toLocaleString()}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style={{marginTop:8,fontSize:11,color:'#999'}}>{payReport.logged} payment{payReport.logged===1?'':'s'} logged so far.</div>
           </div>
         )}
       </div>
