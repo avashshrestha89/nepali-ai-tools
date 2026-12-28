@@ -15,6 +15,13 @@ export default function AdminBalance() {
   const [pack, setPack] = useState('starter')
   const [plan, setPlan] = useState('')
   const [custom, setCustom] = useState('')
+  // Verified payment (sent to GA as payment_confirmed only after credits are added)
+  const [payType, setPayType] = useState('paid')
+  const [payMethod, setPayMethod] = useState('esewa')
+  const [payCurrency, setPayCurrency] = useState('NPR')
+  const [payAmount, setPayAmount] = useState('499')
+  const [payTxId, setPayTxId] = useState('')
+  const PACK_NPR = { mini: '199', starter: '499', creator: '999', founders: '2500' }
   const [status, setStatus] = useState('idle')
   const [result, setResult] = useState(null)
   function handleSort(column) {
@@ -190,11 +197,15 @@ const [sortDirection, setSortDirection] = useState('desc')
       const res = await fetch('/api/add-balance', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, pack, customCredits: custom, adminPassword: password, plan }),
+        body: JSON.stringify({
+          email, pack, customCredits: custom, adminPassword: password, plan,
+          paymentType: payType,
+          ...(payType === 'paid' ? { paymentMethod: payMethod, currency: payCurrency, amount: payAmount, transactionId: payTxId } : {}),
+        }),
       })
       const data = await res.json()
       setResult(res.ok ? { success: true, ...data } : { success: false, error: data.error })
-      if (res.ok) setEmail('')
+      if (res.ok) { setEmail(''); setPayTxId('') }
     } catch (err) { setResult({ success: false, error: err.message }) }
     setStatus('idle')
   }
@@ -317,7 +328,7 @@ async function handleSetLegacy(action) {
           </div>
           <div>
             <label style={labelStyle}>Pack to Activate</label>
-            <select value={pack} onChange={e=>setPack(e.target.value)} style={{...inputStyle,cursor:'pointer'}}>
+            <select value={pack} onChange={e=>{setPack(e.target.value);if(PACK_NPR[e.target.value]){setPayCurrency('NPR');setPayAmount(PACK_NPR[e.target.value])}else{setPayAmount('')}}} style={{...inputStyle,cursor:'pointer'}}>
               {PACKS.map(p=><option key={p.key} value={p.key}>{p.label}</option>)}
             </select>
           </div>
@@ -336,6 +347,41 @@ async function handleSetLegacy(action) {
               <input type="number" min="1" placeholder="e.g. 500" value={custom} onChange={e=>setCustom(e.target.value)} style={inputStyle}/>
             </div>
           )}
+          <div style={{border:'1px solid #E0DDD7',borderRadius:12,padding:'12px 14px',display:'flex',flexDirection:'column',gap:10}}>
+            <div>
+              <label style={labelStyle}>Is this a real payment?</label>
+              <select value={payType} onChange={e=>setPayType(e.target.value)} style={{...inputStyle,cursor:'pointer'}}>
+                <option value="paid">Yes, payment received and checked</option>
+                <option value="none">No: gift, bonus, test or bridge credits</option>
+              </select>
+            </div>
+            {payType==='paid' && (<>
+              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+                <div>
+                  <label style={labelStyle}>Paid with</label>
+                  <select value={payMethod} onChange={e=>{const m=e.target.value;setPayMethod(m);if(['paypal','venmo','zelle'].includes(m))setPayCurrency('USD')}} style={{...inputStyle,cursor:'pointer'}}>
+                    <option value="esewa">eSewa</option><option value="khalti">Khalti</option><option value="imepay">IME Pay</option>
+                    <option value="fonepay">Fonepay QR</option><option value="bank">Bank transfer</option><option value="paypal">PayPal</option>
+                    <option value="venmo">Venmo</option><option value="zelle">Zelle</option><option value="other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={labelStyle}>Amount paid</label>
+                  <div style={{display:'flex',gap:6}}>
+                    <select value={payCurrency} onChange={e=>setPayCurrency(e.target.value)} style={{...inputStyle,width:78,padding:'11px 6px',cursor:'pointer'}}>
+                      <option value="NPR">NPR</option><option value="USD">USD</option>
+                    </select>
+                    <input type="number" min="0" step="0.01" required value={payAmount} onChange={e=>setPayAmount(e.target.value)} style={inputStyle}/>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label style={labelStyle}>Transaction ID (from the payment screenshot)</label>
+                <input type="text" required placeholder="e.g. 0A1B2C3D4E" value={payTxId} onChange={e=>setPayTxId(e.target.value)} style={inputStyle}/>
+                <div style={{fontSize:11,color:'#999',marginTop:4}}>Each ID works once. A repeat is refused and adds no credits.</div>
+              </div>
+            </>)}
+          </div>
           <div style={{background:'#FFF5F5',border:'1px solid rgba(220,20,60,.15)',borderRadius:10,padding:'10px 14px',fontSize:12,color:'#555'}}>
             <strong style={{color:'#DC143C'}}>Credit rates:</strong> 1 voiceover = 25 cr · 30s music = 100 cr · 60s music = 200 cr
           </div>
@@ -351,6 +397,7 @@ async function handleSetLegacy(action) {
                 ✅ <strong>{result.message}</strong><br/>
                 Credits: {result.newCredits || result.creditsAdded}
                 {result.isFounder&&<><br/>🏆 Founders status activated — 5 music tracks/month</>}
+                {result.analytics&&<><br/>📊 Analytics: {result.analytics.sent ? 'payment_confirmed sent' : result.analytics.reason==='not_a_payment' ? 'not a payment, nothing sent' : `not sent (${result.analytics.reason})`}</>}
               </div>
             ):(
               <div style={{fontSize:13,color:'#CC3333'}}>❌ {result.error}</div>

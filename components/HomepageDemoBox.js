@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { track } from '../lib/track'
+import { classifyScript, romanTextEvent, createOnceGuard, createGenerationTracker, failureReason, durationBucket } from '../lib/analytics'
 
 const DEMO_VOICES_HP = [
   { voice_id: 'FszY75334ExxVmg7yl0U', name: 'Dhurundhar', desc: 'Deep & Commanding', color: '#1A3A5C' },
@@ -24,6 +26,17 @@ export default function HomepageDemoBox({ isMobile }) {
   const [showReward, setShowReward] = useState(false)
   const [timeLeft, setTimeLeft] = useState(900)
   const demoAudioRef = useRef(null)
+  // GA: dedupe guards for this page view. Never sends the script, name, phone or email.
+  const gaGen = useRef(null); if (!gaGen.current) gaGen.current = createGenerationTracker(track)
+  const gaOnce = useRef(null); if (!gaOnce.current) gaOnce.current = createOnceGuard()
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const ev = romanTextEvent(demoText, 'homepage_demo')
+      if (ev && gaOnce.current(`roman:${ev.reason}`)) track('roman_text_detected', ev)
+    }, 1500)
+    return () => clearTimeout(t)
+  }, [demoText])
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -54,14 +67,21 @@ export default function HomepageDemoBox({ isMobile }) {
     if (!name || !phone || !email || !demoText.trim()) return
     setDemoLoading(true)
     setDemoError(null)
+    const gaId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `hp-${Date.now()}-${Math.random().toString(36).slice(2)}`
+    const gaStart = Date.now()
+    const gaScript = classifyScript(demoText)
+    gaGen.current.start(gaId, { surface: 'homepage_demo', voice: demoVoice.name, script_type: gaScript.script_type, roman_reason: gaScript.roman_reason || 'none', length_bucket: gaScript.length_bucket })
+    let gaStatus = 0
     try {
       const res = await fetch('/api/homepage-demo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, phone, email, text: demoText, voiceId: demoVoice.voice_id }),
       })
-      if (!res.ok) { const e = await res.json(); throw new Error(e.error) }
+      gaStatus = res.status
+      if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || 'Demo failed. Please try again.') }
       const blob = await res.blob()
+      gaGen.current.complete(gaId, { surface: 'homepage_demo', voice: demoVoice.name, length_bucket: gaScript.length_bucket, duration_bucket: durationBucket(Date.now() - gaStart) })
       const url = URL.createObjectURL(blob)
       if (demoAudioRef.current) demoAudioRef.current.pause()
       const audio = new Audio(url)
@@ -84,7 +104,10 @@ export default function HomepageDemoBox({ isMobile }) {
         localStorage.setItem('swor_hp_demo_used', 'true')
         setUsed(true)
       }
-    } catch (err) { setDemoError(err.message) }
+    } catch (err) {
+      setDemoError(err.message)
+      gaGen.current.fail(gaId, { surface: 'homepage_demo', reason: failureReason(gaStatus, err.message), http_status: gaStatus })
+    }
     setDemoLoading(false)
   }
 
