@@ -1,10 +1,16 @@
 const PREVIEW_TEXT = 'नमस्ते! म स्वर एआई हुँ। तपाईँको भिडियो र अडियोलाई अझै राम्रो बनाउन म यसरी नै बोल्न सक्छु। ल भन्नुस्, आज हामी कस्तो कन्टेन्ट बनाउने?'
 
+// Tulsi, Kesari, Shivam
+const PREVIEW_ALLOWED = ['AOcFmArJRFU8k5zbDwf6', 'y2H4TwIU5I2L0JXOdBeX', 'M1baVR22tUikfDMapkh7']
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
 
   const { voiceId } = req.query
   if (!voiceId) return res.status(400).json({ error: 'voiceId required' })
+  // Only the voices that have no saved preview file may be generated here,
+  // so nobody can run up ElevenLabs credits with random voice IDs.
+  if (!PREVIEW_ALLOWED.includes(voiceId)) return res.status(404).json({ error: 'Not found' })
 
   try {
     const response = await fetch(
@@ -31,7 +37,8 @@ export default async function handler(req, res) {
 
     const audioBuffer = await response.arrayBuffer()
     res.setHeader('Content-Type', 'audio/mpeg')
-    res.setHeader('Cache-Control', 'no-cache, no-store')
+    // Cached at the edge for a year so each voice is only generated once.
+    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=31536000')
     return res.send(Buffer.from(audioBuffer))
   } catch (error) {
     return res.status(500).json({ error: error.message })

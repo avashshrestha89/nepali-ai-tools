@@ -86,6 +86,9 @@ const ALL_VOICES = [
   { voice_id: 'Df0A8fHl2LOO7kDNIlpg', name: 'Chandramukhi', desc: 'Mysterious & Powerful', color: '#4A148C', initial: 'C', gender: 'female' },
   { voice_id: 'zA6D7RyKdc2EClouEMkP', name: 'Sonia', desc: 'Tranquil ASMR & Meditation', color: '#26A69A', initial: 'S', gender: 'female' },
   { voice_id: 'GL7nHO5mDrxcHlJPJK5T', name: 'Veronika', desc: 'Serene ASMR Whispering', color: '#80CBC4', initial: 'V', gender: 'female' },
+  { voice_id: 'AOcFmArJRFU8k5zbDwf6', name: 'Tulsi', desc: 'News Reporter & Anchor', color: '#388E3C', initial: 'T', gender: 'female' },
+  { voice_id: 'y2H4TwIU5I2L0JXOdBeX', name: 'Kesari', desc: 'Confident News Anchor', color: '#E65100', initial: 'K', gender: 'female' },
+  { voice_id: 'M1baVR22tUikfDMapkh7', name: 'Shivam', desc: 'Calm Polished News', color: '#283593', initial: 'S', gender: 'male' },
 ]
 
 export default function Landing() {
