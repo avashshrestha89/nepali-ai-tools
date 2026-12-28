@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import HomepageDemoBox from '../components/HomepageDemoBox'
 import EditorialHeroBanner from '../components/EditorialHeroBanner'
+import VoiceChangerSection from '../components/VoiceChangerSection'
 
 const FORMSPREE_ID = 'xaqkjezd'
 
@@ -605,7 +606,7 @@ const filtered = ALL_VOICES.filter(v => {
               Everything you need to create professional Nepali content — without the expensive equipment or studio time.
             </p>
           </div>
-          <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'repeat(auto-fit,minmax(250px,1fr))',gap:isMobile?14:20,alignItems:'start'}}>
+          <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'repeat(auto-fit,minmax(300px,1fr))',gap:isMobile?14:20,alignItems:'start'}}>
 
             <div className="feature-card">
               <div style={{width:52,height:52,borderRadius:14,background:'linear-gradient(135deg,#FF8C42,#FFB347)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,marginBottom:20}}>⏱</div>
@@ -684,31 +685,14 @@ const filtered = ALL_VOICES.filter(v => {
               <p style={{fontSize:14,color:'#6e6e73',lineHeight:1.7}}>Devanagari captions auto-synced to your video, frame by frame. Export in Devanagari or Roman script — ready to drop straight into CapCut, Premiere, or any editor. No manual timing, no copy-paste.</p>
             </div>
 
-            <div className="feature-card">
-              <div style={{width:52,height:52,borderRadius:14,background:'linear-gradient(135deg,#DC143C,#B8102F)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,marginBottom:20}} aria-hidden="true">🗣️</div>
-              <div style={{background:'#fff',borderRadius:12,padding:'14px 14px 10px',marginBottom:20,border:'1px solid #e8e8ed'}} role="img" aria-label="Your phone recording turns into a clean professional voice">
-                <div style={{display:'grid',gridTemplateColumns:'1fr 18px 1fr',alignItems:'center',gap:6}}>
-                  <div style={{display:'flex',alignItems:'center',gap:3,height:34}}>
-                    {[.3,.6,.2,.75,.35,.12,.5,.25,.65,.2].map((h,k)=>(<span key={k} style={{flex:1,height:`${h*100}%`,minHeight:3,borderRadius:2,background:'#C7C7CC'}} />))}
-                  </div>
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 3l5 5-5 5" stroke="#DC143C" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  <div style={{display:'flex',alignItems:'center',gap:3,height:34}}>
-                    {[.5,.75,.9,.65,.95,.8,.95,.7,.85,.55].map((h,k)=>(<span key={k} className="sw-wave" style={{flex:1,height:`${h*100}%`,minHeight:3,borderRadius:2,background:'#DC143C',animationDelay:`${(k%5)*0.14}s`}} />))}
-                  </div>
-                </div>
-                <div style={{display:'grid',gridTemplateColumns:'1fr 18px 1fr',gap:6,marginTop:6,fontSize:11,color:'#999'}}>
-                  <span lang="ne" style={{fontFamily:'Noto Sans Devanagari, sans-serif'}}>तपाईंको आवाज</span><span /><span lang="ne" style={{fontFamily:'Noto Sans Devanagari, sans-serif'}}>प्रोफेसनल आवाज</span>
-                </div>
-              </div>
-              <h3 style={{fontFamily:'Sora,sans-serif',fontSize:20,fontWeight:700,marginBottom:10}}>Voice Changer <span className="pill" style={{fontSize:11,padding:'2px 8px',verticalAlign:'middle',fontFamily:'Noto Sans Devanagari, sans-serif'}}>नयाँ</span></h3>
-              <p style={{fontSize:14,color:'#6e6e73',lineHeight:1.7,marginBottom:14}}>Don&apos;t want to type? Record yourself on your phone, upload it, and pick a voice. Your words and feeling stay the same. Only the voice changes. Included in Creator and Founders packs, about 1,000 credits per minute.</p>
-              <Link href="/voice-changer" style={{fontSize:14,fontWeight:700,color:'#DC143C',textDecoration:'none'}}>See how Voice Changer works</Link>
-            </div>
 
           </div>
         </div>
       </section>
 
+
+{/* ══ VOICE CHANGER: its own section, a paid Creator/Founders perk ══ */}
+<VoiceChangerSection isMobile={isMobile} />
 
 {/* ══ EDITORIAL BANNER (moved below features) ══ */}
 <EditorialHeroBanner />
