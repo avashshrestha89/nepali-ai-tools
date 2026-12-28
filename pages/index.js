@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import HomepageDemoBox from '../components/HomepageDemoBox'
 import EditorialHeroBanner from '../components/EditorialHeroBanner'
+import VoiceChangerSection from '../components/VoiceChangerSection'
 
 const FORMSPREE_ID = 'xaqkjezd'
 
@@ -99,6 +100,7 @@ export default function Landing() {
   const [filter, setFilter] = useState('all')
   const [playingId, setPlayingId] = useState(null)
   const [activeScript, setActiveScript] = useState(null)
+  const [voicesExpanded, setVoicesExpanded] = useState(false)
   const audioRef = useRef(null)
   const [isMobile, setIsMobile] = useState(false)
 const [founderLang, setFounderLang] = useState('en');
@@ -241,6 +243,19 @@ const filtered = ALL_VOICES.filter(v => {
         .btn-secondary{background:#f5f5f7;color:#1d1d1f;border:none;padding:14px 30px;border-radius:12px;font-size:15px;font-weight:600;font-family:'Sora',sans-serif;cursor:pointer;transition:background .15s}
         .btn-secondary:hover{background:#e8e8ed}
 
+        .pill{display:inline-flex;align-items:center;gap:6px;background:#FDECEF;color:#B8102F;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;line-height:1.35}
+        .rv-row{display:flex;gap:14px}
+        @media (max-width:767px){
+          .rv-row{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:none}
+          .rv-row::-webkit-scrollbar{display:none}
+          .rv-row > *{flex:0 0 82%;scroll-snap-align:start}
+        }
+        .vl-collapsed .vl-more{display:none}
+        .vl-toggle{background:#fff;border:1.5px solid #1d1d1f;color:#1d1d1f;border-radius:12px;padding:12px 22px;font-size:14px;font-weight:700;cursor:pointer}
+        .vl-toggle:focus-visible,.calc-sum:focus-visible{outline:3px solid #DC143C;outline-offset:2px}
+        .calc-sum{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .calc-sum::-webkit-details-marker{display:none}
+        details[open] .calc-chev{transform:rotate(180deg)}
         .voice-card{background:#fff;border:1.5px solid #f0f0f0;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s}
         .voice-card:hover{border-color:rgba(220,20,60,.2);box-shadow:0 4px 20px rgba(0,0,0,.07);transform:translateY(-2px)}
 
@@ -321,30 +336,24 @@ const filtered = ALL_VOICES.filter(v => {
         </div>
       </nav>
 
-      {/* ══ HERO ══ */}
-      <section style={{minHeight:'100vh',display:'flex',flexDirection:'column',alignItems:'center',padding:isMobile?'80px 16px 40px':'90px 48px 60px',background:'linear-gradient(160deg,#fff 0%,#fff5f7 40%,#fff8f0 70%,#fff 100%)',position:'relative',overflow:'hidden'}}>
-        <div style={{position:'absolute',top:'5%',left:'50%',transform:'translateX(-50%)',width:800,height:800,borderRadius:'50%',background:'radial-gradient(circle,rgba(220,20,60,.04) 0%,transparent 65%)',pointerEvents:'none'}} />
-        <div style={{position:'absolute',top:'20%',right:'5%',width:300,height:300,borderRadius:'50%',background:'radial-gradient(circle,rgba(255,149,0,.05) 0%,transparent 70%)',pointerEvents:'none'}} />
+      {/* ══ HERO: copy + free demo side by side (stacked on mobile) ══ */}
+      <section className="hero2" style={{padding:isMobile?'76px 16px 40px':'96px 48px 80px',background:'linear-gradient(180deg,#FFF6F7 0%,#fff 70%)',position:'relative'}}>
+        <div style={{display:'grid',gridTemplateColumns:isMobile?'minmax(0,1fr)':'minmax(0,1fr) minmax(0,520px)',gap:isMobile?28:56,alignItems:'start',width:'100%',maxWidth:1140,margin:'0 auto'}}>
 
-        {/* SWOR AI Brand Name */}
-        <div className="fu" style={{marginBottom:8,position:'relative',zIndex:1}}>
-          <div className="swor-brand">SWOR AI</div>
-        </div>
-
-        {/* Two column layout */}
-        <div style={{display:'grid',gridTemplateColumns:isMobile?'minmax(0,1fr)':'1fr 1fr',gap:isMobile?24:48,alignItems:'center',width:'100%',maxWidth:1100,position:'relative',zIndex:1,marginTop:32}}>
-
-          {/* LEFT */}
-          <div>
-          <div className="fu fu1" style={{display:'inline-flex',alignItems:'center',gap:6,background:'rgba(220,20,60,.08)',border:'1px solid rgba(220,20,60,.2)',borderRadius:20,padding:'5px 14px',fontSize:11,fontWeight:700,color:'#DC143C',letterSpacing:'0.08em',textTransform:'uppercase',marginBottom:18}}>
-  Nepal's #1 Nepali AI Voice Generator &amp; Text to Speech Platform
-</div>
-<h1 className="fu fu2" style={{fontFamily:'Sora,sans-serif',fontSize:isMobile?'20px':'clamp(28px,3.8vw,50px)',fontWeight:800,lineHeight:1.15,letterSpacing:'-1.2px',marginBottom:20,color:'#1d1d1f'}}>
+          {/* LEFT: who we are + headline */}
+          <div style={{paddingTop:isMobile?0:24}}>
+            <div className="fu fu1 pill" style={{marginBottom:16}}>
+              Swor AI: Nepal&apos;s #1 Nepali AI voice generator &amp; text to speech platform
+            </div>
+            <p className="fu fu1" lang="ne" style={{fontFamily:'Noto Sans Devanagari, sans-serif',fontSize:isMobile?22:30,fontWeight:700,lineHeight:1.35,color:'#DC143C',margin:'0 0 10px'}}>
+              टाइप गर्नुहोस्, सुन्नुहोस्। सेकेन्डमै प्रोफेसनल नेपाली आवाज।
+            </p>
+<h1 className="fu fu2" style={{fontFamily:'Sora,sans-serif',fontSize:isMobile?'26px':'clamp(30px,3.6vw,48px)',fontWeight:800,lineHeight:1.15,letterSpacing:'-1.2px',marginBottom:20,color:'#1d1d1f'}}>
   Studio-Quality Nepali Voiceovers{' '}
   <span style={{color:'#DC143C',fontStyle:'italic'}}>in Seconds.</span><br/>
   No mic. No studio. Just type and generate.
 </h1>
-<p className="fu fu3" style={{fontSize:16,color:'#6e6e73',lineHeight:1.75,marginBottom:32,maxWidth:440}}>
+<p className="fu fu3" style={{fontSize:isMobile?15:16,color:'#6e6e73',lineHeight:1.75,marginBottom:24,maxWidth:480}}>
   Turn <span style={{fontFamily:'Noto Sans Devanagari, sans-serif',color:'#1d1d1f'}}>देवनागरी</span> text into 30+ natural-sounding Nepali voices for your{' '}
   <strong style={{color:'#1d1d1f'}}>TikToks, Reels, YouTube videos, and ads</strong>.
   Studio-grade narration in under 10 seconds — without expensive recording gear or robotic accents.
@@ -359,117 +368,25 @@ const filtered = ALL_VOICES.filter(v => {
               <span>✓ Credits never expire</span>
               <span>✓ eSewa &amp; Khalti supported</span>
             </div>
+            <p style={{fontSize:12,color:'#8e8e93',margin:'14px 0 0'}}>Swor AI is a product of MeroAD.ai, Kathmandu, Nepal.</p>
           </div>
 
-          {/* RIGHT — Badge + Voice Cards */}
-          <div>
-            <div style={{textAlign:'center',marginBottom:14}}>
-              <div style={{display:'inline-flex',alignItems:'center',gap:8,background:'rgba(220,20,60,.08)',border:'1px solid rgba(220,20,60,.2)',borderRadius:20,padding:'6px 16px',fontSize:12,fontWeight:700,color:'#DC143C',letterSpacing:'0.06em',textTransform:'uppercase'}}>
-                ▶ &nbsp;Test Demo Below — Click Any Voice
-              </div>
+          {/* RIGHT: free demo, the first thing to try */}
+          <div id="homepage-demo" className="fu fu2" style={{scrollMarginTop:80,background:'#fff',border:'1px solid #ECECF0',borderRadius:20,padding:isMobile?'18px 14px':'24px',boxShadow:'0 12px 40px rgba(29,29,31,.06)'}}>
+            <div style={{marginBottom:14}}>
+              <div className="pill" style={{marginBottom:10}}>Try free, no signup needed</div>
+              <h2 style={{fontFamily:'Sora,sans-serif',fontSize:isMobile?20:24,fontWeight:800,letterSpacing:'-0.5px',margin:'0 0 6px',color:'#1d1d1f'}}>
+                Try a Free Voice Sample
+              </h2>
+              <p lang="ne" style={{fontFamily:'Noto Sans Devanagari, sans-serif',fontSize:14,color:'#1d1d1f',lineHeight:1.6,margin:'0 0 4px'}}>
+                यो छोटो नमुनाबाट आवाजको गुणस्तर सुन्नुहोस्! जुनसुकै प्याक रोजेर २० भन्दा बढी प्राकृतिक नेपाली आवाजहरू र सम्पूर्ण फिचरहरू प्रयोग गर्नुहोस्।
+              </p>
+              <p style={{fontSize:13,color:'#6e6e73',lineHeight:1.6,margin:0}}>
+                Test any voice with this quick preview! Upgrade to any pack to unlock all 30+ natural Nepali voices, full-length audio generation, and HD downloads.
+              </p>
             </div>
-            <div style={{display:'grid',gridTemplateColumns:isMobile?'repeat(2,minmax(0,1fr))':'1fr 1fr',gap:isMobile?6:10,width:'100%'}}>
-            {FEATURED_VOICES.map((v,i)=>(
-              <div
-                key={v.voice_id}
-                className="hero-voice-card"
-                onClick={()=>playPreview(v.voice_id)}
-                style={{animation:`fadeUp .6s ease ${i*0.08}s both`,padding:isMobile?'10px 8px':'16px 18px'}}
-              >
-                <div style={{width:isMobile?36:64,height:isMobile?36:64,borderRadius:isMobile?10:14,overflow:'hidden',flexShrink:0,border:'2px solid rgba(220,20,60,.1)'}}>
-                  <img
-                    src={v.photo}
-                    alt={v.name}
-                    style={{width:'100%',height:'100%',objectFit:'cover'}}
-                    onError={e=>{e.target.style.display='none';e.target.parentNode.style.background='linear-gradient(135deg,#DC143C,#FF6B8A)';e.target.parentNode.innerHTML=`<span style="color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;width:100%;height:100%">${v.name[0]}</span>`}}
-                  />
-                </div>
-                              <div style={{flex:1,minWidth:0}}>
-                  <div style={{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}}>
-                    <div style={{fontSize:isMobile?12:13,fontWeight:700,color:'#1d1d1f',lineHeight:1.2,overflow:isMobile?'visible':'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.name}</div>
-                    {v.badge && <span style={{fontSize:10,fontWeight:700,background:'#fff3f5',color:'#DC143C',borderRadius:6,padding:'2px 6px',whiteSpace:isMobile?'normal':'nowrap'}}>{v.badge}</span>}
-                  </div>
-                  <div style={{fontSize:11,color:'#999',marginTop:1}}>{v.label}</div>
-                </div>
-                <button
-                  className="play-btn"
-                  style={{
-                    background:playingId===v.voice_id?'#DC143C':'#f5f5f7',
-                    color:playingId===v.voice_id?'#fff':'#555',
-                    animation:playingId===v.voice_id?'pulse 1s infinite':''
-                  }}
-                >
-                  {playingId===v.voice_id?'■':'▶'}
-                </button>
-              </div>
-                    ))}
-            </div>
-
-            {/* REVEAL UI — Script popup */}
-            {activeScript && (
-              <div style={{
-                marginTop:16,
-                background:'linear-gradient(135deg,#1d1d1f,#2d1020)',
-                borderRadius:16,
-                padding:'16px 20px',
-                border:'1px solid rgba(220,20,60,.3)',
-                animation:'fadeUp .3s ease',
-                maxWidth:640,
-                margin:'16px auto 0',
-              }}>
-                <div style={{fontSize:10,fontWeight:700,color:'rgba(220,20,60,.7)',letterSpacing:'0.1em',textTransform:'uppercase',marginBottom:10}}>
-                  🎙️ Script — See how emotion tags work
-                </div>
-                <div style={{fontSize:13,fontFamily:'Noto Sans Devanagari, Manrope, sans-serif',color:'rgba(255,255,255,.85)',lineHeight:1.9}}>
-                  {activeScript.split(/(\[[^\]]+\])/g).map((part, i) => 
-                    /^\[[^\]]+\]$/.test(part) ? (
-                      <span key={i} style={{
-                        color:'#DC143C',
-                        fontWeight:700,
-                        fontFamily:'Courier New, monospace',
-                        fontSize:12,
-                        background:'rgba(220,20,60,.12)',
-                        padding:'1px 6px',
-                        borderRadius:6,
-                        margin:'0 2px',
-                      }}>{part}</span>
-                    ) : (
-                      <span key={i}>{part}</span>
-                    )
-                  )}
-                </div>
-                <div style={{fontSize:11,color:'rgba(255,255,255,.3)',marginTop:10}}>
-                  Tap any voice card to hear it speak this script ✨
-                </div>
-              </div>
-            )}
-
+            <HomepageDemoBox isMobile={isMobile} />
           </div>
-        </div>
-      </section>
-
-{/* ══ EDITORIAL HERO BANNER ══ */}
-<EditorialHeroBanner />
-
-{/* ══ HOMEPAGE DEMO BOX ══ */}
-<section id="homepage-demo" style={{padding:isMobile?'40px 16px':'60px 48px',background:'#fff',borderTop:'1px solid #f0f0f0'}}>
-        <div style={{maxWidth:640,margin:'0 auto'}}>
-          <div style={{textAlign:'center',marginBottom:28}}>
-            <div style={{display:'inline-flex',alignItems:'center',gap:6,background:'rgba(220,20,60,.08)',border:'1px solid rgba(220,20,60,.15)',borderRadius:20,padding:'5px 14px',fontSize:12,fontWeight:700,color:'#DC143C',marginBottom:12}}>
-              🎙️ TRY FREE — NO SIGNUP NEEDED
-            </div>
-         <h2 style={{fontFamily:'Sora,sans-serif',fontSize:isMobile?'20px':'clamp(20px,3vw,30px)',fontWeight:800,letterSpacing:'-0.8px',marginBottom:8}}>
-  Try a Free Voice Sample
-</h2>
-<div style={{fontSize:14,color:'#6e6e73',lineHeight:1.65}}>
-  Test any voice with this quick preview! Upgrade to any pack to unlock all 30+ natural Nepali voices, full-length audio generation, and HD downloads.
-  <br /><br />
-  <span style={{fontFamily:'Noto Sans Devanagari, sans-serif'}}>
-    यो छोटो नमुनाबाट आवाजको गुणस्तर सुन्नुहोस्! जुनसुकै प्याक रोजेर २० भन्दा बढी प्राकृतिक नेपाली आवाजहरू र सम्पूर्ण फिचरहरू प्रयोग गर्नुहोस्।
-  </span>
-</div>
-          </div>
-          <HomepageDemoBox isMobile={isMobile} />
         </div>
       </section>
 
@@ -477,7 +394,7 @@ const filtered = ALL_VOICES.filter(v => {
 <section style={{padding:isMobile?'40px 16px':'60px 48px',background:'#fff',borderTop:'1px solid #f0f0f0'}}>
   <div style={{maxWidth:1100,margin:'0 auto'}}>
     <div style={{textAlign:'center',marginBottom:32}}>
-      <div style={{display:'inline-flex',alignItems:'center',gap:6,background:'rgba(52,199,89,.08)',border:'1px solid rgba(52,199,89,.2)',borderRadius:20,padding:'6px 16px',fontSize:12,fontWeight:700,color:'#34C759',marginBottom:12}}>
+      <div className="pill" style={{marginBottom:12}}>
         ✓ Verified Customer Reviews
       </div>
       <h2 style={{fontFamily:'Sora,sans-serif',fontSize:'clamp(20px,3vw,32px)',fontWeight:800,letterSpacing:'-0.8px',marginBottom:8}}>
@@ -488,6 +405,43 @@ const filtered = ALL_VOICES.filter(v => {
       </p>
     </div>
 
+    {isMobile ? (
+      /* Mobile: one swipe row, video first */
+      <div className="rv-row" aria-label="Customer reviews, swipe to see more">
+        <div style={{height:420,borderRadius:16,overflow:'hidden',background:'#1d1d1f'}}>
+        <iframe
+          src="https://www.youtube.com/embed/YMDYghSAT_4"
+          title="Swor AI Customer Review"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          style={{
+            width:'100%',
+            height:'100%',
+            border:'none',
+            display:'block'
+          }}
+        />
+        </div>
+        {[
+      { name:'Sujan Karmacharya', text:'I love this Swor AI platform so much. It makes our work easier and convenient. I have also suggested this to my friends!', color:'#DC143C' },
+      { name:'Birendra Chaudhary', text:'Voiceover garna ko lagi yo AI Swor dherai ramro chha. Ajasamma maile dekheko euta matra yesto app ho, jasko voice tone dherai ramro ra gunasthariya chha.', color:'#2E7D32' },
+      { name:'Adopt a Dog Nepal', text:'नेपाली भाषामा यति स्वाभाविक, स्पष्ट र भावना व्यक्त गर्न सक्ने AI आवाज मैले पहिले कहिल्यै प्रयोग गरेको थिएन। स्वर AI एउटा हुनै पर्ने टुल हो!', color:'#FF6B8A' },
+      { name:'Nabin • Digital Marketer', text:'Swor AI prayog garna thalepachi mero ad ko conversion rate hwattai badheko chha. Nepal ka pratyek marketers ka lagi euta anibarya tool ho!', color:'#FF9500' },
+      { name:'Sonam • Content Creator', text:'Swor AI le mero kaam dherai sahaj banaidiyeko chha. 30 bhanda badhi Nepali AI aawajharu yati natural suninchhan ki audience le pharak nai chhutyauna sakdainan!', color:'#7B2FBE' },
+    ].map((r, i) => (
+          <div key={i} style={{background:'#f8f8f8',border:'1px solid #e8e8ed',borderRadius:16,padding:'18px 18px',display:'flex',flexDirection:'column',justifyContent:'space-between'}}>
+            <div>
+              <div style={{fontSize:13,marginBottom:8}}>⭐⭐⭐⭐⭐</div>
+              <p style={{fontSize:14,color:'#1d1d1f',lineHeight:1.65,margin:'0 0 12px',fontFamily:'Noto Sans Devanagari, Manrope, sans-serif'}}>"{r.text}"</p>
+            </div>
+            <div style={{display:'flex',alignItems:'center',gap:8}}>
+              <div style={{width:28,height:28,borderRadius:'50%',background:r.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:'#fff',flexShrink:0}}>{r.name[0]}</div>
+              <div style={{fontSize:12,fontWeight:700,color:'#1d1d1f'}}>{r.name}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    ) : (
     <div style={{display:'flex',flexDirection:isMobile?'column':'row',gap:24,alignItems:'stretch'}}>
 
      {/* LEFT — Reviews (static list, each review shown once) */}
@@ -536,6 +490,7 @@ const filtered = ALL_VOICES.filter(v => {
       </div>
 
     </div>
+    )}
 
     <div style={{textAlign:'center',marginTop:24}}>
       <a href="/reviews" style={{fontSize:14,fontWeight:700,color:'#DC143C',textDecoration:'none'}}>
@@ -545,8 +500,8 @@ const filtered = ALL_VOICES.filter(v => {
   </div>
 </section>
       {/* ══ VOICE LIBRARY ══ */}
-      <section id="voices" style={{padding:isMobile?'60px 16px':'100px 48px',background:'#fff'}}>        <div style={{maxWidth:1100,margin:'0 auto'}}>
-          <div style={{textAlign:'center',marginBottom:48}}>
+      <section id="voices" style={{padding:isMobile?'48px 16px':'88px 48px',background:'#fff'}}>        <div style={{maxWidth:1100,margin:'0 auto'}}>
+          <div style={{textAlign:'center',marginBottom:isMobile?24:40}}>
             <h2 style={{fontFamily:'Sora,sans-serif',fontSize:'clamp(26px,3.5vw,44px)',fontWeight:800,letterSpacing:'-1px',marginBottom:14}}>
               The most natural{' '}
               <span style={{color:'#DC143C',fontFamily:'Noto Sans Devanagari, sans-serif'}}>नेपाली</span>{' '}
@@ -594,16 +549,22 @@ const filtered = ALL_VOICES.filter(v => {
 </div>
           </div>
 
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:12}}>
-            {filtered.map(v=>(
-              <div key={v.voice_id} className="voice-card" onClick={()=>playPreview(v.voice_id)}>
+          <div className={voicesExpanded?'':'vl-collapsed'} style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:12}}>
+            {[...filtered].sort((x,y)=>(FEATURED_VOICES.some(f=>f.name===y.name)?1:0)-(FEATURED_VOICES.some(f=>f.name===x.name)?1:0)).map((v,idx)=>{
+              const fv=FEATURED_VOICES.find(f=>f.name===v.name)
+              return (
+              <div key={v.voice_id} className={idx>=6?'voice-card vl-more':'voice-card'} onClick={()=>playPreview(v.voice_id)}>
+                {fv && fv.photo ? (
+                  <img src={fv.photo} alt={v.name} loading="lazy" width={46} height={46} style={{width:46,height:46,borderRadius:12,objectFit:'cover',flexShrink:0}} />
+                ) : (
                 <div style={{width:46,height:46,borderRadius:12,background:`linear-gradient(135deg,${v.color},${v.color}88)`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:17,fontWeight:700,color:'#fff',flexShrink:0}}>
                   {v.initial}
                 </div>
+                )}
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{fontSize:14,fontWeight:700,color:'#1d1d1f'}}>{v.name}</div>
                   <div style={{fontSize:12,color:'#999',marginTop:2}}>{v.desc}</div>
-                  <div style={{fontSize:10,fontWeight:700,color:v.gender==='female'?'#E91E8C':'#1565C0',marginTop:4,textTransform:'uppercase',letterSpacing:'0.06em'}}>{v.gender}</div>
+                  <div style={{fontSize:11,fontWeight:600,color:'#6e6e73',marginTop:4,textTransform:'capitalize'}}>{v.gender}</div>
                 </div>
                 <button
                   className="play-btn"
@@ -612,10 +573,19 @@ const filtered = ALL_VOICES.filter(v => {
                   {playingId===v.voice_id?'■':'▶'}
                 </button>
               </div>
-            ))}
+              )
+            })}
           </div>
 
-          <div style={{textAlign:'center',marginTop:40}}>
+          {filtered.length > 6 && (
+            <div style={{textAlign:'center',marginTop:20}}>
+              <button type="button" className="vl-toggle" aria-expanded={voicesExpanded} onClick={()=>setVoicesExpanded(x=>!x)}>
+                {voicesExpanded ? 'Show fewer voices' : `See all ${filtered.length} voices · सबै आवाज हेर्नुहोस्`}
+              </button>
+            </div>
+          )}
+
+          <div style={{textAlign:'center',marginTop:28}}>
             <Link href="/tool">
               <button className="btn-primary" style={{fontSize:15,padding:'14px 32px'}}>
                 Generate your Nepali voiceover now →
@@ -625,24 +595,10 @@ const filtered = ALL_VOICES.filter(v => {
         </div>
       </section>
 
-      {/* ══ MIDDLE STRIP ══ */}
-      <section style={{background:'#1d1d1f',padding:isMobile?'20px 16px':'28px 48px',textAlign:'center'}}>
-        <div style={{fontFamily:'Sora,sans-serif',fontSize:'clamp(16px,2vw,24px)',fontWeight:700,color:'#fff',letterSpacing:'-0.3px',marginBottom:8}}>
-          Start saving <span style={{color:'#FF6B8A'}}>90%</span> of your time and budget today!
-        </div>
-        <div style={{fontSize:13,color:'rgba(255,255,255,.65)',fontWeight:500,letterSpacing:'0.02em'}}>
-          <span style={{color:'#FF9500',fontWeight:700}}>Swor AI</span>
-          {' '}—{' '}
-          <span style={{color:'rgba(255,255,255,.8)'}}>A Product of MeroAD.ai</span>
-        </div>
-      </section>
-
-
-
       {/* ══ SWOR IS ULTIMATE ══ */}
-      <section style={{padding:'100px 48px',background:'#f5f5f7'}}>
-        <div style={{maxWidth:1100,margin:'0 auto'}}>
-          <div style={{textAlign:'center',marginBottom:60}}>
+      <section style={{padding:isMobile?'48px 16px':'96px 48px',background:'#f5f5f7'}}>
+        <div style={{maxWidth:1160,margin:'0 auto'}}>
+          <div style={{textAlign:'center',marginBottom:isMobile?28:56}}>
             <h2 style={{fontFamily:'Sora,sans-serif',fontSize:'clamp(26px,3.5vw,44px)',fontWeight:800,letterSpacing:'-1px',marginBottom:14}}>
               Swor is the <span style={{color:'#DC143C',fontStyle:'italic'}}>ultimate</span> Nepali AI content tool
             </h2>
@@ -650,7 +606,7 @@ const filtered = ALL_VOICES.filter(v => {
               Everything you need to create professional Nepali content — without the expensive equipment or studio time.
             </p>
           </div>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:20,alignItems:'start'}}>
+          <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'repeat(auto-fit,minmax(300px,1fr))',gap:isMobile?14:20,alignItems:'start'}}>
 
             <div className="feature-card">
               <div style={{width:52,height:52,borderRadius:14,background:'linear-gradient(135deg,#FF8C42,#FFB347)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,marginBottom:20}}>⏱</div>
@@ -729,16 +685,23 @@ const filtered = ALL_VOICES.filter(v => {
               <p style={{fontSize:14,color:'#6e6e73',lineHeight:1.7}}>Devanagari captions auto-synced to your video, frame by frame. Export in Devanagari or Roman script — ready to drop straight into CapCut, Premiere, or any editor. No manual timing, no copy-paste.</p>
             </div>
 
+
           </div>
         </div>
       </section>
 
 
+{/* ══ VOICE CHANGER: its own section, a paid Creator/Founders perk ══ */}
+<VoiceChangerSection isMobile={isMobile} />
+
+{/* ══ EDITORIAL BANNER (moved below features) ══ */}
+<EditorialHeroBanner />
+
       {/* ══ PRICING SECTION ══ */}
-      <section id="pricing" style={{padding:isMobile?'60px 16px':'100px 48px',background:'#f5f5f7'}}>
+      <section id="pricing" style={{padding:isMobile?'48px 16px':'96px 48px',background:'#f5f5f7'}}>
         <div style={{maxWidth:1100,margin:'0 auto'}}>
-          <div style={{textAlign:'center',marginBottom:60}}>
-  <div style={{fontSize:12,fontWeight:700,color:'#DC143C',letterSpacing:'0.12em',textTransform:'uppercase',marginBottom:12}}>Simple pricing</div>
+          <div style={{textAlign:'center',marginBottom:isMobile?28:48}}>
+  <div className="pill" style={{marginBottom:12}}>Simple pricing</div>
   <h2 style={{fontFamily:'Sora,sans-serif',fontSize:'clamp(28px,3.5vw,46px)',fontWeight:800,letterSpacing:'-1px',marginBottom:14}}>
     Choose your credit pack
   </h2>
@@ -756,84 +719,6 @@ const filtered = ALL_VOICES.filter(v => {
       New: start with the Mini Pack, NPR 199 ↓
     </a>
   </div>
-</div>
-
-{/* ── CREDIT CALCULATOR ── */}
-<div style={{background:'#fff',borderRadius:20,padding:isMobile?'24px 20px':'28px 32px',border:'1.5px solid #e8e8ed',marginBottom:32}}>
-  <div style={{fontSize:11,fontWeight:700,color:'#DC143C',letterSpacing:'0.1em',textTransform:'uppercase',marginBottom:8}}>UNDERSTAND YOUR CREDITS</div>
-  <div style={{fontFamily:'Sora,sans-serif',fontSize:'clamp(18px,2vw,24px)',fontWeight:800,marginBottom:6,letterSpacing:'-0.3px',color:'#1d1d1f'}}>Know What Your Credits Can Create</div>
-  <p style={{fontSize:13,color:'#6e6e73',marginBottom:24,lineHeight:1.6,maxWidth:480}}>Estimate how many Nepali voiceovers you can generate before choosing a pack.</p>
-  <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr',gap:16,marginBottom:20}}>
-    <div>
-      <label style={{fontSize:12,fontWeight:700,color:'#555',display:'block',marginBottom:8}}>Choose credit balance</label>
-      <select
-        value={calcPack}
-        onChange={e=>{setCalcPack(e.target.value);if(e.target.value!=='custom')setCalcCustom('');}}
-        style={{width:'100%',padding:'10px 12px',borderRadius:10,border:'1.5px solid #e8e8ed',fontSize:13,fontWeight:600,color:'#1d1d1f',background:'#f5f5f7',outline:'none',cursor:'pointer'}}
-      >
-        <option value="mini">Mini Pack — 2,500 credits (NPR 199)</option>
-        <option value="starter">Starter Pack — 8,000 credits (NPR 499)</option>
-        <option value="creator">Creator Pack — 20,000 credits (NPR 999)</option>
-        <option value="founders">Founders Lifetime — 50,000 credits (NPR 2,500)</option>
-        <option value="custom">Enter your own credit amount</option>
-      </select>
-      {calcPack==='custom'&&(
-        <input
-          type="number"
-          placeholder="e.g. 15000"
-          value={calcCustom}
-          onChange={e=>setCalcCustom(e.target.value)}
-          style={{width:'100%',marginTop:8,padding:'10px 12px',borderRadius:10,border:'1.5px solid #e8e8ed',fontSize:13,color:'#1d1d1f',background:'#fff',boxSizing:'border-box',outline:'none'}}
-        />
-      )}
-    </div>
-    <div>
-      <label style={{fontSize:12,fontWeight:700,color:'#555',display:'block',marginBottom:8}}>Typical voiceover duration</label>
-      <div style={{display:'flex',gap:8}}>
-        {[20,30].map(d=>(
-          <button
-            key={d}
-            onClick={()=>setCalcDuration(d)}
-            style={{flex:1,padding:'10px',borderRadius:10,border:`1.5px solid ${calcDuration===d?'#DC143C':'#e8e8ed'}`,background:calcDuration===d?'rgba(220,20,60,.08)':'#f5f5f7',color:calcDuration===d?'#DC143C':'#555',fontSize:13,fontWeight:700,cursor:'pointer',transition:'all .15s'}}
-          >
-            {d} sec
-          </button>
-        ))}
-      </div>
-      <div style={{fontSize:11,color:'#999',marginTop:8}}>Typical short-form video length</div>
-    </div>
-  </div>
-  {(()=>{
-    const packCredits={mini:2500,starter:8000,creator:20000,founders:50000}
-    const credits=calcPack==='custom'?Math.max(0,parseInt(calcCustom)||0):(packCredits[calcPack]||0)
-    const costMin=calcDuration===30?250:170
-    const costMax=calcDuration===30?300:200
-    if(!credits&&calcPack==='custom') return(
-      <div style={{textAlign:'center',padding:'20px',color:'#999',fontSize:13}}>Enter a credit amount above to see your estimate.</div>
-    )
-    const minV=Math.floor(credits/costMax)
-    const maxV=Math.floor(credits/costMin)
-    return(
-      <div style={{background:'rgba(220,20,60,.04)',borderRadius:14,padding:'20px 24px',border:'1px solid rgba(220,20,60,.12)'}}>
-        <div style={{display:'flex',alignItems:'center',gap:isMobile?16:32,flexWrap:'wrap'}}>
-          <div style={{textAlign:'center',minWidth:100}}>
-            <div style={{fontFamily:'Sora,sans-serif',fontSize:42,fontWeight:800,color:'#DC143C',lineHeight:1}}>{minV}–{maxV}</div>
-            <div style={{fontSize:12,fontWeight:700,color:'#555',marginTop:4}}>est. voiceovers</div>
-            <div style={{fontSize:11,color:'#999',marginTop:2}}>at {calcDuration}s each</div>
-          </div>
-          <div style={{flex:1,minWidth:180}}>
-            <div style={{fontSize:13,color:'#1d1d1f',fontWeight:600,marginBottom:4}}>{credits.toLocaleString()} credits</div>
-            <div style={{fontSize:12,color:'#6e6e73',lineHeight:1.7}}>
-              At ~{costMin}–{costMax} credits per {calcDuration}s voiceover. <strong style={{color:'#1d1d1f'}}>Actual usage depends on your script length</strong> — 1 credit = 1 Nepali character typed.
-            </div>
-          </div>
-        </div>
-        <div style={{fontSize:11,color:'#888',marginTop:12,padding:'8px 12px',background:'rgba(0,0,0,.03)',borderRadius:8,lineHeight:1.6}}>
-          ⓘ Estimate only. A {calcDuration}-second script typically contains {costMin}–{costMax} Nepali characters. Shorter scripts use fewer credits proportionally.
-        </div>
-      </div>
-    )
-  })()}
 </div>
 
 {/* SCARCITY COUNTER */}
@@ -857,7 +742,7 @@ const filtered = ALL_VOICES.filter(v => {
   <div style={{display:'inline-flex',alignItems:'center',gap:8,background:'linear-gradient(135deg,rgba(220,20,60,.08),rgba(255,107,138,.08))',border:'1.5px solid rgba(220,20,60,.2)',borderRadius:20,padding:'8px 20px'}}>
     <span style={{fontSize:16}}>📱</span>
     <div>
-      <div style={{fontSize:13,fontWeight:800,color:'#DC143C',letterSpacing:'0.04em'}}>FOR TIKTOK, INSTAGRAM & REELS CREATORS</div>
+      <div style={{fontSize:13,fontWeight:800,color:'#DC143C'}}>For TikTok, Instagram & Reels creators</div>
       <div style={{fontSize:11,color:'#888',marginTop:1}}>Short-form content · 15 to 60 second videos</div>
     </div>
   </div>
@@ -951,6 +836,7 @@ const filtered = ALL_VOICES.filter(v => {
         'Credits NEVER expire',
         'Exclusive Founders Status & Badge',
         'Priority WhatsApp support',
+        'Voice Changer included (new)',
         'Early access to new voices & features',
         'Commercial usage rights'
       ].map(f=>(
@@ -991,7 +877,8 @@ const filtered = ALL_VOICES.filter(v => {
         'Unlimited subtitles forever',
         'All 30 Nepali AI voices included',
         'Commercial usage rights',
-        'Priority WhatsApp support'
+        'Priority WhatsApp support',
+        'Voice Changer included (new)'
       ].map(f=>(
         <div key={f} style={{fontSize:13,color:'#555',display:'flex',alignItems:'flex-start',gap:6}}>
           <span style={{color:'#34C759',fontWeight:700,flexShrink:0}}>✓</span> {f}
@@ -1016,6 +903,93 @@ const filtered = ALL_VOICES.filter(v => {
 
 </div>
 
+
+{/* ── CREDIT CALCULATOR (collapsed, still in the page for search engines) ── */}
+<details style={{background:'#fff',borderRadius:20,padding:isMobile?'18px 18px':'22px 28px',border:'1.5px solid #e8e8ed',marginBottom:20}}>
+  <summary className="calc-sum">
+    <span>
+      <span lang="ne" style={{display:'block',fontFamily:'Noto Sans Devanagari, sans-serif',fontSize:15,fontWeight:700,color:'#1d1d1f'}}>मेरो क्रेडिटले कति भिडियो बन्छ?</span>
+      <span style={{display:'block',fontSize:13,color:'#6e6e73',marginTop:2}}>How many voiceovers can my credits make? Open the calculator</span>
+    </span>
+    <svg className="calc-chev" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{flexShrink:0,transition:'transform .2s'}}><path d="M3 6l5 5 5-5" stroke="#1d1d1f" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+  </summary>
+  <div style={{marginTop:18}}>
+  <div style={{fontSize:12,fontWeight:700,color:'#DC143C',marginBottom:6}}>Understand your credits</div>
+  <div style={{fontFamily:'Sora,sans-serif',fontSize:'clamp(18px,2vw,24px)',fontWeight:800,marginBottom:6,letterSpacing:'-0.3px',color:'#1d1d1f'}}>Know What Your Credits Can Create</div>
+  <p style={{fontSize:13,color:'#6e6e73',marginBottom:24,lineHeight:1.6,maxWidth:480}}>Estimate how many Nepali voiceovers you can generate before choosing a pack.</p>
+  <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr',gap:16,marginBottom:20}}>
+    <div>
+      <label style={{fontSize:12,fontWeight:700,color:'#555',display:'block',marginBottom:8}}>Choose credit balance</label>
+      <select
+        value={calcPack}
+        onChange={e=>{setCalcPack(e.target.value);if(e.target.value!=='custom')setCalcCustom('');}}
+        style={{width:'100%',padding:'10px 12px',borderRadius:10,border:'1.5px solid #e8e8ed',fontSize:13,fontWeight:600,color:'#1d1d1f',background:'#f5f5f7',outline:'none',cursor:'pointer'}}
+      >
+        <option value="mini">Mini Pack — 2,500 credits (NPR 199)</option>
+        <option value="starter">Starter Pack — 8,000 credits (NPR 499)</option>
+        <option value="creator">Creator Pack — 20,000 credits (NPR 999)</option>
+        <option value="founders">Founders Lifetime — 50,000 credits (NPR 2,500)</option>
+        <option value="custom">Enter your own credit amount</option>
+      </select>
+      {calcPack==='custom'&&(
+        <input
+          type="number"
+          placeholder="e.g. 15000"
+          value={calcCustom}
+          onChange={e=>setCalcCustom(e.target.value)}
+          style={{width:'100%',marginTop:8,padding:'10px 12px',borderRadius:10,border:'1.5px solid #e8e8ed',fontSize:13,color:'#1d1d1f',background:'#fff',boxSizing:'border-box',outline:'none'}}
+        />
+      )}
+    </div>
+    <div>
+      <label style={{fontSize:12,fontWeight:700,color:'#555',display:'block',marginBottom:8}}>Typical voiceover duration</label>
+      <div style={{display:'flex',gap:8}}>
+        {[20,30].map(d=>(
+          <button
+            key={d}
+            onClick={()=>setCalcDuration(d)}
+            style={{flex:1,padding:'10px',borderRadius:10,border:`1.5px solid ${calcDuration===d?'#DC143C':'#e8e8ed'}`,background:calcDuration===d?'rgba(220,20,60,.08)':'#f5f5f7',color:calcDuration===d?'#DC143C':'#555',fontSize:13,fontWeight:700,cursor:'pointer',transition:'all .15s'}}
+          >
+            {d} sec
+          </button>
+        ))}
+      </div>
+      <div style={{fontSize:11,color:'#999',marginTop:8}}>Typical short-form video length</div>
+    </div>
+  </div>
+  {(()=>{
+    const packCredits={mini:2500,starter:8000,creator:20000,founders:50000}
+    const credits=calcPack==='custom'?Math.max(0,parseInt(calcCustom)||0):(packCredits[calcPack]||0)
+    const costMin=calcDuration===30?250:170
+    const costMax=calcDuration===30?300:200
+    if(!credits&&calcPack==='custom') return(
+      <div style={{textAlign:'center',padding:'20px',color:'#999',fontSize:13}}>Enter a credit amount above to see your estimate.</div>
+    )
+    const minV=Math.floor(credits/costMax)
+    const maxV=Math.floor(credits/costMin)
+    return(
+      <div style={{background:'rgba(220,20,60,.04)',borderRadius:14,padding:'20px 24px',border:'1px solid rgba(220,20,60,.12)'}}>
+        <div style={{display:'flex',alignItems:'center',gap:isMobile?16:32,flexWrap:'wrap'}}>
+          <div style={{textAlign:'center',minWidth:100}}>
+            <div style={{fontFamily:'Sora,sans-serif',fontSize:42,fontWeight:800,color:'#DC143C',lineHeight:1}}>{minV}–{maxV}</div>
+            <div style={{fontSize:12,fontWeight:700,color:'#555',marginTop:4}}>est. voiceovers</div>
+            <div style={{fontSize:11,color:'#999',marginTop:2}}>at {calcDuration}s each</div>
+          </div>
+          <div style={{flex:1,minWidth:180}}>
+            <div style={{fontSize:13,color:'#1d1d1f',fontWeight:600,marginBottom:4}}>{credits.toLocaleString()} credits</div>
+            <div style={{fontSize:12,color:'#6e6e73',lineHeight:1.7}}>
+              At ~{costMin}–{costMax} credits per {calcDuration}s voiceover. <strong style={{color:'#1d1d1f'}}>Actual usage depends on your script length</strong> — 1 credit = 1 Nepali character typed.
+            </div>
+          </div>
+        </div>
+        <div style={{fontSize:11,color:'#888',marginTop:12,padding:'8px 12px',background:'rgba(0,0,0,.03)',borderRadius:8,lineHeight:1.6}}>
+          ⓘ Estimate only. A {calcDuration}-second script typically contains {costMin}–{costMax} Nepali characters. Shorter scripts use fewer credits proportionally.
+        </div>
+      </div>
+    )
+  })()}
+  </div>
+</details>
 
           {/* Custom Plan */}
           <div style={{background:'linear-gradient(135deg,#1d1d1f 0%,#2d1a2d 100%)',borderRadius:20,padding:'36px 40px',marginBottom:20,border:'1px solid rgba(107,63,190,.3)',position:'relative',overflow:'hidden'}}>
