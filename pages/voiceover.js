@@ -4,6 +4,7 @@ import VoiceChangerPromo from '../components/VoiceChangerPromo'
 import { useState, useEffect, useRef } from 'react'
 import { stripTags, AUTO_TAGS } from '../lib/tags'
 import { track } from '../lib/track'
+import { classifyScript, romanTextEvent, createOnceGuard, createGenerationTracker, failureReason, creditsBucket, countBucket, durationBucket } from '../lib/analytics'
 
 import { VOICE_CATEGORIES, VOICES } from '../lib/voices'
 
@@ -441,12 +442,22 @@ setTimeout(() => {
     genLock.current = true
     setLoading(true); setResult(null); setError(null)
     const idempotencyKey = crypto.randomUUID()
+    // GA: one generation_id per attempt (same as the billing idempotency key). Script text is never sent.
+    const gaStart = Date.now()
+    const gaScript = classifyScript(text)
+    gaGen.current.start(idempotencyKey, {
+      surface: 'voiceover', voice: selectedVoice.name,
+      script_type: gaScript.script_type, roman_reason: gaScript.roman_reason || 'none',
+      length_bucket: gaScript.length_bucket, credits_bucket: creditsBucket(session && session.credits),
+    })
+    let gaStatus = 0
     try {
       const res = await fetch('/api/voiceover', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text, voiceId: selectedVoice.voice_id, voiceName: selectedVoice.name, idempotencyKey }),
       })
+      gaStatus = res.status
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Generation failed. Please try again.')
       const url = data.url
@@ -457,8 +468,13 @@ setTimeout(() => {
       }
       setResult({ url, filename: `swor_${selectedVoice.name.toLowerCase()}_${Date.now()}.mp3` })
       track('voiceover_generated', { voice: selectedVoice.name, chars: stripTags(text).trim().length })
+      gaGenerated.current += 1
+      gaGen.current.complete(idempotencyKey, { surface: 'voiceover', voice: selectedVoice.name, length_bucket: gaScript.length_bucket, duration_bucket: durationBucket(Date.now() - gaStart) })
       setTimeout(() => fetchHistory(), 2000)
-    } catch (e) { setError(e.message); track('voiceover_failed', { reason: String(e.message).slice(0, 60) }) }
+    } catch (e) {
+      setError(e.message); track('voiceover_failed', { reason: String(e.message).slice(0, 60) })
+      gaGen.current.fail(idempotencyKey, { surface: 'voiceover', reason: failureReason(gaStatus, e.message), http_status: gaStatus })
+    }
     genLock.current = false
     setLoading(false)
   }
@@ -511,6 +527,20 @@ const handleAutoTag = async () => {
     setTagging(false)
   }
 
+// GA helpers: dedupe guards for this page view.
+const gaGen = useRef(null); if (!gaGen.current) gaGen.current = createGenerationTracker(track)
+const gaOnce = useRef(null); if (!gaOnce.current) gaOnce.current = createOnceGuard()
+const gaGenerated = useRef(0)
+// GA: Roman (Latin-letter) Nepali detected in the script box. Waits until typing pauses,
+// fires at most once per reason per page view, sends only the reason and a length bucket.
+useEffect(() => {
+  const t = setTimeout(() => {
+    const ev = romanTextEvent(text, 'voiceover')
+    if (ev && gaOnce.current(`roman:${ev.reason}`)) track('roman_text_detected', ev)
+  }, 1500)
+  return () => clearTimeout(t)
+}, [text])
+
 const billableLength = stripTags(text).trim().length  // matches server-side billing; [tags] are free
 const canGenerate = billableLength > 0 && !loading && session !== null && session !== false && !session.isPendingPayment && !session.isFrozen && (
   session.isLegacy
@@ -527,7 +557,13 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
     if (outOfCreditsSent.current) return
     if (session && !session.isPendingPayment && !session.isFrozen && billableLength > 0 && !loading && !canGenerate && (session.credits || 0) < (session.isLegacy ? 25 : billableLength)) {
       outOfCreditsSent.current = true
-      track('out_of_credits', { credits: session.credits || 0, needed: billableLength })
+      track('out_of_credits', {
+        credits: session.credits || 0, needed: billableLength,
+        // Context to tell trial users who never generated apart from customers who used their credits.
+        is_trial: !!session.isTrial, generated_this_visit: gaGenerated.current > 0,
+        history_bucket: historyLoading ? 'unknown' : countBucket(history.length),
+        credits_bucket: creditsBucket(session.credits),
+      })
     }
   })
 
