@@ -6,7 +6,15 @@ import { stripTags, AUTO_TAGS } from '../lib/tags'
 import { track } from '../lib/track'
 import { classifyScript, romanTextEvent, createOnceGuard, createGenerationTracker, failureReason, creditsBucket, countBucket, durationBucket } from '../lib/analytics'
 
-import { VOICE_PICKER_CATEGORIES, VOICES, NEW_VOICE_IDS, VOICE_PHOTOS } from '../lib/voices'
+import { VOICE_PICKER_CATEGORIES, VOICES, NEW_VOICE_IDS, VOICE_PHOTOS, isPremiumVoice } from '../lib/voices'
+
+// Premium voices: gold name that is still readable on white, plus a small tag with the price rule.
+const PREMIUM_GOLD = '#9A6700'
+function PremiumTag({ v }) {
+  if (!isPremiumVoice(v)) return null
+  return <span title={`Uses ${v.creditMultiplier}x credits per character`} style={{marginLeft:6,background:'#FFF3CC',color:PREMIUM_GOLD,border:'1px solid #E3B341',fontSize:9,fontWeight:800,padding:'1px 5px',borderRadius:5,verticalAlign:'middle',whiteSpace:'nowrap'}}>PREMIUM · {v.creditMultiplier}x</span>
+}
+const nameColor = (v) => isPremiumVoice(v) ? PREMIUM_GOLD : '#1d1d1f'
 
 const DEMO_VOICES = [
   { voice_id: 'FszY75334ExxVmg7yl0U', name: 'Dhurundhar', desc: 'Deep & Commanding', color: '#1A3A5C' },
@@ -542,10 +550,13 @@ useEffect(() => {
 }, [text])
 
 const billableLength = stripTags(text).trim().length  // matches server-side billing; [tags] are free
+const voiceMult = selectedVoice.creditMultiplier || 1   // premium voices cost more credits per character
+const voiceCost = billableLength * voiceMult
+const legacyCost = 25 * voiceMult
 const canGenerate = billableLength > 0 && !loading && session !== null && session !== false && !session.isPendingPayment && !session.isFrozen && (
   session.isLegacy
-    ? (session.credits || 0) >= 25 && billableLength <= 500
-    : (session.credits || 0) >= billableLength
+    ? (session.credits || 0) >= legacyCost && billableLength <= 500
+    : (session.credits || 0) >= voiceCost
 )
   const credits = session ? session.credits || 0 : null
   const isAnon = session === false
@@ -555,10 +566,10 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
   const outOfCreditsSent = useRef(false)
   useEffect(() => {
     if (outOfCreditsSent.current) return
-    if (session && !session.isPendingPayment && !session.isFrozen && billableLength > 0 && !loading && !canGenerate && (session.credits || 0) < (session.isLegacy ? 25 : billableLength)) {
+    if (session && !session.isPendingPayment && !session.isFrozen && billableLength > 0 && !loading && !canGenerate && (session.credits || 0) < (session.isLegacy ? legacyCost : voiceCost)) {
       outOfCreditsSent.current = true
       track('out_of_credits', {
-        credits: session.credits || 0, needed: billableLength,
+        credits: session.credits || 0, needed: voiceCost,
         // Context to tell trial users who never generated apart from customers who used their credits.
         is_trial: !!session.isTrial, generated_this_visit: gaGenerated.current > 0,
         history_bucket: historyLoading ? 'unknown' : countBucket(history.length),
@@ -780,7 +791,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
                       <div style={{width:38,height:38,borderRadius:9,background:v.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,fontWeight:700,color:'#fff',flexShrink:0}}>{v.name[0]}</div>
                     )}
                     <div style={{minWidth:0}}>
-                      <div style={{fontSize:12,fontWeight:700,color:'#1d1d1f',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{v.name}{v.adult && <span style={{marginLeft:6,background:'#1d1d1f',color:'#fff',fontSize:9,fontWeight:800,padding:'1px 5px',borderRadius:5,verticalAlign:'middle'}}>18+</span>}</div>
+                      <div style={{fontSize:12,fontWeight:700,color:nameColor(v),whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{v.name}<PremiumTag v={v} />{v.adult && <span style={{marginLeft:6,background:'#1d1d1f',color:'#fff',fontSize:9,fontWeight:800,padding:'1px 5px',borderRadius:5,verticalAlign:'middle'}}>18+</span>}</div>
                       <div style={{fontSize:10,color:'#888',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.desc}</div>
                     </div>
                     <button type="button" onClick={e => { e.stopPropagation(); playPreview(v.voice_id) }}
@@ -815,8 +826,8 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
                 {selectedVoice.name[0]}
               </div>
               <div>
-                <div style={{fontSize:14,fontWeight:700,color:'#1d1d1f'}}>{selectedVoice.name}</div>
-                <div style={{fontSize:11,color:'#888'}}>{selectedVoice.desc}</div>
+                <div style={{fontSize:14,fontWeight:700,color:nameColor(selectedVoice)}}>{selectedVoice.name}<PremiumTag v={selectedVoice} /></div>
+                <div style={{fontSize:11,color:'#888'}}>{selectedVoice.desc}{isPremiumVoice(selectedVoice) ? ` · uses ${selectedVoice.creditMultiplier}x credits` : ''}</div>
               </div>
             </div>
             <div style={{display:'flex',alignItems:'center',gap:8}}>
@@ -841,7 +852,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
               onClick={() => { setSelectedVoice(v); setShowVoicePanel(false) }}>
               <div style={{width:28,height:28,borderRadius:7,background:v.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:'#fff',flexShrink:0}}>{v.name[0]}</div>
               <div style={{minWidth:0}}>
-                <div style={{fontSize:12,fontWeight:700,color:'#1d1d1f'}}>{v.name}{v.adult && <span style={{marginLeft:6,background:'#1d1d1f',color:'#fff',fontSize:9,fontWeight:800,padding:'1px 5px',borderRadius:5,verticalAlign:'middle'}}>18+</span>}</div>
+                <div style={{fontSize:12,fontWeight:700,color:nameColor(v)}}>{v.name}<PremiumTag v={v} />{v.adult && <span style={{marginLeft:6,background:'#1d1d1f',color:'#fff',fontSize:9,fontWeight:800,padding:'1px 5px',borderRadius:5,verticalAlign:'middle'}}>18+</span>}</div>
                 <div style={{fontSize:10,color:'#888',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.desc}</div>
               </div>
               <button onClick={e => { e.stopPropagation(); playPreview(v.voice_id) }}
@@ -1187,7 +1198,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
   <div style={{background:'#FFFDE7',border:'1px solid rgba(255,193,7,.4)',borderRadius:10,padding:'12px 14px',marginTop:4}}>
     <div style={{fontWeight:800,color:'#F57F17',fontSize:13,marginBottom:4}}>💳 Credit कसरी गनिन्छ? | How credits are counted</div>
     <p className="vo-ne">१ अक्षर = १ Credit। ब्र्याकेटभित्रका ट्यागहरू <code>[excited]</code>, <code>[pause]</code> आदिको क्रेडिट लाग्दैन। स्क्रिप्टका अक्षर, स्पेस र विराम चिह्नको क्रेडिट गणना हुन्छ।</p>
-    <p className="vo-en">1 character = 1 credit. Emotion tags inside brackets are free. Script characters, spaces, and punctuation are counted toward your credits.</p>
+    <p className="vo-en">1 character = 1 credit. Emotion tags inside brackets are free. Script characters, spaces, and punctuation are counted toward your credits. Premium voices (gold tag) use 2x credits per character. You choose when to use them.</p>
     <p className="vo-ne" style={{marginTop:4}}>Generate थिच्नुअघि बटनमै तपाईंको खर्च देखिन्छ।</p>
     <p className="vo-en">The cost is shown on the Generate button before you press it.</p>
   </div>
@@ -1277,7 +1288,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
         </div>
         <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
           <span style={{color:'#6e6e73'}}>Estimated cost</span>
-          <span style={{fontWeight:700,color:'#1976D2'}}>25 credits (Legacy flat rate)</span>
+          <span style={{fontWeight:700,color:'#1976D2'}}>{legacyCost} credits (Legacy flat rate{voiceMult > 1 ? `, ${voiceMult}x premium voice` : ''})</span>
         </div>
         <div style={{display:'flex',justifyContent:'space-between'}}>
           <span style={{color:'#6e6e73'}}>Available balance</span>
@@ -1292,7 +1303,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
         </div>
         <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
           <span style={{color:'#6e6e73'}}>Estimated cost</span>
-          <span style={{fontWeight:700,color: canGenerate ? '#1976D2' : '#DC143C'}}>{billableLength.toLocaleString()} {billableLength === 1 ? 'credit' : 'credits'}</span>
+          <span style={{fontWeight:700,color: canGenerate ? '#1976D2' : '#DC143C'}}>{voiceCost.toLocaleString()} {voiceCost === 1 ? 'credit' : 'credits'}{voiceMult > 1 ? ` (${voiceMult}x premium voice)` : ''}</span>
         </div>
         <div style={{display:'flex',justifyContent:'space-between',marginBottom:4}}>
           <span style={{color:'#6e6e73'}}>Available balance</span>
@@ -1301,13 +1312,13 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
         <div style={{display:'flex',justifyContent:'space-between',paddingTop:6,borderTop:`1px solid ${canGenerate ? 'rgba(25,118,210,.12)' : 'rgba(220,20,60,.12)'}`}}>
           <span style={{color:'#6e6e73'}}>Balance after generation</span>
           <span style={{fontWeight:700,color: canGenerate ? '#34C759' : '#DC143C'}}>
-            {canGenerate ? `${(credits - billableLength).toLocaleString()} ${credits - billableLength === 1 ? 'credit' : 'credits'}` : '—'}
+            {canGenerate ? `${(credits - voiceCost).toLocaleString()} ${credits - voiceCost === 1 ? 'credit' : 'credits'}` : '—'}
           </span>
         </div>
         {!canGenerate && credits !== null && (
           <div style={{marginTop:8,paddingTop:8,borderTop:'1px solid rgba(220,20,60,.12)'}}>
             <div style={{color:'#DC143C',fontWeight:600,marginBottom:8}}>
-              ⚠️ {(billableLength - credits).toLocaleString()} more {(billableLength - credits) === 1 ? 'credit' : 'credits'} needed
+              ⚠️ {(voiceCost - credits).toLocaleString()} more {(voiceCost - credits) === 1 ? 'credit' : 'credits'} needed
             </div>
             <a
               href={`https://wa.me/19255379425?text=${encodeURIComponent(`Namaste Avash! I want to buy more Swor AI credits to generate my voiceover. My account email: ${(session && session.email) || ''}`)}`}
@@ -1333,9 +1344,9 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
   {loading
     ? '⏳ बनाउँदै… · Generating…'
     : text.trim().length > 0 && session && !session.isLegacy
-      ? `🎙️ Generate Voiceover · ${billableLength.toLocaleString()} ${billableLength === 1 ? 'credit' : 'credits'}`
+      ? `🎙️ Generate Voiceover · ${voiceCost.toLocaleString()} ${voiceCost === 1 ? 'credit' : 'credits'}`
       : text.trim().length > 0 && session && session.isLegacy
-        ? '🎙️ Generate Voiceover · 25 credits'
+        ? `🎙️ Generate Voiceover · ${legacyCost} credits`
         : '🎙️ Generate Voiceover'}
 </button>
 <div role="status" aria-live="polite" className="vo-genhint">
