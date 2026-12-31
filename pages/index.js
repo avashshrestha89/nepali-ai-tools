@@ -12,6 +12,11 @@ const FEATURED_VOICES = [
   { voice_id: 'gU0LNdkMOQCOrPrwtbee', name: 'Saurav', photo: '/saurav.jpg', pos: 'center 12%' },
   { voice_id: 'ttdbme4R1Xu2uQuj8Mcz', name: 'Urvashi', photo: '/urvashi.jpg', pos: 'center 30%' },
   { voice_id: 'VG7gYikNQ71LJ52W9fAD', name: 'Anvi', photo: '/shreya.jpg', pos: 'center' },
+  { voice_id: '0lp4RIz96WD1RUtvEu3Q', name: 'Baje Narsingh', photo: '/baje-narsingh.jpg', pos: 'center 8%' },
+  { voice_id: 'nHNkELQbrfezWkoq8Q84', name: 'Aakash', photo: '/aakash.jpg', pos: 'center 12%' },
+  { voice_id: 'AOcFmArJRFU8k5zbDwf6', name: 'Tulsi', photo: '/tulsi.jpg', pos: 'center 25%' },
+  { voice_id: 'y2H4TwIU5I2L0JXOdBeX', name: 'Kesari', photo: '/kesari.jpg', pos: 'center 10%' },
+  { voice_id: 'M1baVR22tUikfDMapkh7', name: 'Shivam', photo: '/shivam.jpg', pos: 'center 10%' },
   { 
     voice_id: '1zUSi8LeHs9M2mV8X6YS', 
       name: 'Priyanka', 

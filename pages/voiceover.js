@@ -6,7 +6,7 @@ import { stripTags, AUTO_TAGS } from '../lib/tags'
 import { track } from '../lib/track'
 import { classifyScript, romanTextEvent, createOnceGuard, createGenerationTracker, failureReason, creditsBucket, countBucket, durationBucket } from '../lib/analytics'
 
-import { VOICE_PICKER_CATEGORIES, VOICES, NEW_VOICE_IDS } from '../lib/voices'
+import { VOICE_PICKER_CATEGORIES, VOICES, NEW_VOICE_IDS, VOICE_PHOTOS } from '../lib/voices'
 
 const DEMO_VOICES = [
   { voice_id: 'FszY75334ExxVmg7yl0U', name: 'Dhurundhar', desc: 'Deep & Commanding', color: '#1A3A5C' },
@@ -774,7 +774,11 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
                   <div key={v.voice_id} className={`voice-chip vo-newchip${selectedVoice.voice_id === v.voice_id ? ' active' : ''}`}
                     style={{background:'#fff',border:selectedVoice.voice_id === v.voice_id ? undefined : '1.5px solid #f0f0f0'}}
                     onClick={() => setSelectedVoice(v)}>
-                    <div style={{width:28,height:28,borderRadius:7,background:v.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:'#fff',flexShrink:0}}>{v.name[0]}</div>
+                    {VOICE_PHOTOS[v.voice_id] ? (
+                      <img src={VOICE_PHOTOS[v.voice_id].src} alt={v.name} loading="lazy" width={38} height={38} style={{width:38,height:38,borderRadius:9,objectFit:'cover',objectPosition:VOICE_PHOTOS[v.voice_id].pos,flexShrink:0}} />
+                    ) : (
+                      <div style={{width:38,height:38,borderRadius:9,background:v.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,fontWeight:700,color:'#fff',flexShrink:0}}>{v.name[0]}</div>
+                    )}
                     <div style={{minWidth:0}}>
                       <div style={{fontSize:12,fontWeight:700,color:'#1d1d1f',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{v.name}</div>
                       <div style={{fontSize:10,color:'#888',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.desc}</div>
