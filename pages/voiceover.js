@@ -6,7 +6,7 @@ import { stripTags, AUTO_TAGS } from '../lib/tags'
 import { track } from '../lib/track'
 import { classifyScript, romanTextEvent, createOnceGuard, createGenerationTracker, failureReason, creditsBucket, countBucket, durationBucket } from '../lib/analytics'
 
-import { VOICE_PICKER_CATEGORIES, VOICES } from '../lib/voices'
+import { VOICE_PICKER_CATEGORIES, VOICES, NEW_VOICE_IDS, VOICE_PHOTOS } from '../lib/voices'
 
 const DEMO_VOICES = [
   { voice_id: 'FszY75334ExxVmg7yl0U', name: 'Dhurundhar', desc: 'Deep & Commanding', color: '#1A3A5C' },
@@ -646,6 +646,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
         .vo-cat-body{padding:2px 14px 14px}
         .vo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
         .vo-voicegrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+        .vo-newrow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
         .vo-editor-title{display:block;margin:0 2px 8px;font-family:'Noto Sans Devanagari','Manrope',sans-serif;color:#1d1d1f;line-height:1.6}
         .vo-editor-box{background:#fff;border-radius:14px;border:2.5px solid #DC143C;overflow:hidden;box-shadow:0 0 0 4px rgba(220,20,60,.10);transition:box-shadow .15s}
         .vo-editor-box:focus-within{box-shadow:0 0 0 4px rgba(220,20,60,.28)}
@@ -683,7 +684,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
           .vo-main{display:flex;flex-direction:column;gap:12px;padding:16px 16px 28px}
           .vo-col,.vo-col-right{display:contents!important}
           .vo-main [class*="vo-o-"]{margin-bottom:0!important}
-          .vo-o-10{order:10}.vo-o-20{order:20}.vo-o-21{order:21}.vo-o-30{order:30}.vo-o-40{order:40}.vo-o-50{order:50}
+          .vo-o-5{order:5}.vo-o-10{order:10}.vo-o-20{order:20}.vo-o-21{order:21}.vo-o-30{order:30}.vo-o-40{order:40}.vo-o-50{order:50}
           .vo-o-55{order:55}.vo-o-60{order:60}.vo-o-70{order:70}.vo-o-58{order:58}.vo-o-80{order:80}.vo-o-82{order:82}.vo-o-88{order:88}.vo-o-85{order:85}.vo-o-86{order:86}
           .vo-o-90{order:90}.vo-o-95{order:95}.vo-o-96{order:96}.vo-o-97{order:97}.vo-o-100{order:100}.vo-o-105{order:105}
           .vo-o-110{order:110}.vo-o-120{order:120}.vo-o-130{order:130}.vo-o-140{order:140}
@@ -703,6 +704,8 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
           .vo-sg select{flex:1 1 38%;min-height:48px}
           .vo-sg button{flex:1 1 55%;min-height:48px}
           .vo-voice-chip-btn{width:40px!important;height:40px!important}
+          .vo-newrow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+          .vo-newchip{flex:0 0 210px;scroll-snap-align:start}
           .vo-generate{min-height:52px;font-size:16px!important}
         }
         @media (max-width:480px){
@@ -758,6 +761,37 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
 
         {/* LEFT — TEXT AREA */}
         <div className="vo-col">
+          {NEW_VOICE_IDS.length > 0 && (
+            <div className="vo-o-5 vo-new" style={{background:'linear-gradient(135deg,#fff5f7,#fff)',border:'1.5px solid rgba(220,20,60,.2)',borderRadius:14,padding:'12px 14px',marginBottom:12}}>
+              <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:4}}>
+                <span style={{background:'#DC143C',color:'#fff',fontSize:11,fontWeight:800,padding:'3px 9px',borderRadius:999}}>NEW</span>
+                <span style={{fontSize:15,fontWeight:800,color:'#1d1d1f'}}>{NEW_VOICE_IDS.length} new voices added</span>
+                <span lang="ne" style={{fontSize:13,fontWeight:700,color:'#DC143C',fontFamily:"'Noto Sans Devanagari','Manrope',sans-serif"}}>{NEW_VOICE_IDS.length} नयाँ आवाज थपियो</span>
+              </div>
+              <div style={{fontSize:12,color:'#6e6e73',marginBottom:10}}>Tap ▶ to listen. Tap the name to use it. · सुन्न ▶ थिच्नुहोस्, प्रयोग गर्न नाम थिच्नुहोस्।</div>
+              <div className="vo-newrow">
+                {NEW_VOICE_IDS.map(id => VOICES.find(v => v.voice_id === id)).filter(Boolean).map(v => (
+                  <div key={v.voice_id} className={`voice-chip vo-newchip${selectedVoice.voice_id === v.voice_id ? ' active' : ''}`}
+                    style={{background:'#fff',border:selectedVoice.voice_id === v.voice_id ? undefined : '1.5px solid #f0f0f0'}}
+                    onClick={() => setSelectedVoice(v)}>
+                    {VOICE_PHOTOS[v.voice_id] ? (
+                      <img src={VOICE_PHOTOS[v.voice_id].src} alt={v.name} loading="lazy" width={38} height={38} style={{width:38,height:38,borderRadius:9,objectFit:'cover',objectPosition:VOICE_PHOTOS[v.voice_id].pos,flexShrink:0}} />
+                    ) : (
+                      <div style={{width:38,height:38,borderRadius:9,background:v.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,fontWeight:700,color:'#fff',flexShrink:0}}>{v.name[0]}</div>
+                    )}
+                    <div style={{minWidth:0}}>
+                      <div style={{fontSize:12,fontWeight:700,color:'#1d1d1f',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{v.name}{v.adult && <span style={{marginLeft:6,background:'#1d1d1f',color:'#fff',fontSize:9,fontWeight:800,padding:'1px 5px',borderRadius:5,verticalAlign:'middle'}}>18+</span>}</div>
+                      <div style={{fontSize:10,color:'#888',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.desc}</div>
+                    </div>
+                    <button type="button" onClick={e => { e.stopPropagation(); playPreview(v.voice_id) }}
+                      className="vo-voice-chip-btn" aria-label={`Preview ${v.name}`} style={{marginLeft:'auto',width:28,height:28,borderRadius:'50%',border:'none',background:playingPreview===v.voice_id?'#DC143C':'#f0f0f0',color:playingPreview===v.voice_id?'#fff':'#555',cursor:'pointer',fontSize:11,flexShrink:0}}>
+                      {playingPreview === v.voice_id ? '■' : '▶'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           {session === false && (
             <div className="vo-o-10" style={{background:'#E8F4FD',border:'1.5px solid #90CAF9',borderRadius:12,padding:'12px 16px',marginBottom:12,display:'flex',alignItems:'center',justifyContent:'space-between'}}>
               <div>
@@ -807,7 +841,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
               onClick={() => { setSelectedVoice(v); setShowVoicePanel(false) }}>
               <div style={{width:28,height:28,borderRadius:7,background:v.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:'#fff',flexShrink:0}}>{v.name[0]}</div>
               <div style={{minWidth:0}}>
-                <div style={{fontSize:12,fontWeight:700,color:'#1d1d1f'}}>{v.name}</div>
+                <div style={{fontSize:12,fontWeight:700,color:'#1d1d1f'}}>{v.name}{v.adult && <span style={{marginLeft:6,background:'#1d1d1f',color:'#fff',fontSize:9,fontWeight:800,padding:'1px 5px',borderRadius:5,verticalAlign:'middle'}}>18+</span>}</div>
                 <div style={{fontSize:10,color:'#888',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.desc}</div>
               </div>
               <button onClick={e => { e.stopPropagation(); playPreview(v.voice_id) }}
