@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import HomepageDemoBox from '../components/HomepageDemoBox'
 import EditorialHeroBanner from '../components/EditorialHeroBanner'
 import VoiceChangerSection from '../components/VoiceChangerSection'
+import UseCaseVideos from '../components/UseCaseVideos'
 
 const FORMSPREE_ID = 'xaqkjezd'
 
@@ -404,6 +405,9 @@ const filtered = ALL_VOICES.filter(v => {
           </div>
         </div>
       </section>
+
+      {/* ══ USE CASE VIDEOS ══ */}
+      <UseCaseVideos ctaHref="/voiceover" background="#fff" />
 
 {/* ══ REVIEWS — COMBINED ══ */}
 <section style={{padding:isMobile?'40px 16px':'60px 48px',background:'#fff',borderTop:'1px solid #f0f0f0'}}>
