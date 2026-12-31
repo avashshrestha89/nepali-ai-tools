@@ -8,6 +8,10 @@ import VoiceChangerSection from '../components/VoiceChangerSection'
 const FORMSPREE_ID = 'xaqkjezd'
 
 const FEATURED_VOICES = [
+  { voice_id: 'fhEKxEVaYaowRzjwfh6b', name: 'News Voice', photo: '/news-voice.jpg', pos: 'center 20%' },
+  { voice_id: 'gU0LNdkMOQCOrPrwtbee', name: 'Saurav', photo: '/saurav.jpg', pos: 'center 12%' },
+  { voice_id: 'ttdbme4R1Xu2uQuj8Mcz', name: 'Urvashi', photo: '/urvashi.jpg', pos: 'center 30%' },
+  { voice_id: 'A6TsrDqI2qlO9AWAfZHY', name: 'Shreya', photo: '/shreya.jpg', pos: 'center' },
   { 
     voice_id: '1zUSi8LeHs9M2mV8X6YS', 
       name: 'Priyanka', 
@@ -561,7 +565,7 @@ const filtered = ALL_VOICES.filter(v => {
               return (
               <div key={v.voice_id} className={idx>=6?'voice-card vl-more':'voice-card'} onClick={()=>playPreview(v.voice_id)}>
                 {fv && fv.photo ? (
-                  <img src={fv.photo} alt={v.name} loading="lazy" width={46} height={46} style={{width:46,height:46,borderRadius:12,objectFit:'cover',flexShrink:0}} />
+                  <img src={fv.photo} alt={v.name} loading="lazy" width={46} height={46} style={{width:46,height:46,borderRadius:12,objectFit:'cover',objectPosition:fv.pos||'center',flexShrink:0}} />
                 ) : (
                 <div style={{width:46,height:46,borderRadius:12,background:`linear-gradient(135deg,${v.color},${v.color}88)`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:17,fontWeight:700,color:'#fff',flexShrink:0}}>
                   {v.initial}
