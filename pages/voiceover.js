@@ -6,7 +6,7 @@ import { stripTags, AUTO_TAGS } from '../lib/tags'
 import { track } from '../lib/track'
 import { classifyScript, romanTextEvent, createOnceGuard, createGenerationTracker, failureReason, creditsBucket, countBucket, durationBucket } from '../lib/analytics'
 
-import { VOICE_CATEGORIES, VOICES } from '../lib/voices'
+import { VOICE_PICKER_CATEGORIES, VOICES } from '../lib/voices'
 
 const DEMO_VOICES = [
   { voice_id: 'FszY75334ExxVmg7yl0U', name: 'Dhurundhar', desc: 'Deep & Commanding', color: '#1A3A5C' },
@@ -796,7 +796,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
 {/* Voice selection panel */}
 {showVoicePanel && (
   <div className="fade-in vo-o-21" style={{background:'#fff',borderRadius:14,border:'1.5px solid #e8e8ed',padding:16,marginBottom:12}}>
-    {VOICE_CATEGORIES.map(cat => (
+    {VOICE_PICKER_CATEGORIES.map(cat => (
       <div key={cat.category} style={{marginBottom:16}}>
         <div style={{fontSize:11,fontWeight:700,color:'#888',letterSpacing:'0.08em',textTransform:'uppercase',marginBottom:8,paddingBottom:6,borderBottom:'1px solid #f0f0f0'}}>
           {cat.category}

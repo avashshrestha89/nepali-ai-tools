@@ -166,6 +166,9 @@ function playPreview(voiceId) {
     audio.onerror = () => { setPlayingId(null); setActiveScript(null) }
   }
 
+// Pinned to the top of the grid, in this order (stable sort keeps the rest as listed).
+const TOP_VOICE_IDS = ['fhEKxEVaYaowRzjwfh6b','FszY75334ExxVmg7yl0U','gU0LNdkMOQCOrPrwtbee','ttdbme4R1Xu2uQuj8Mcz','1zUSi8LeHs9M2mV8X6YS','A6TsrDqI2qlO9AWAfZHY']
+const topRank = id => { const i = TOP_VOICE_IDS.indexOf(id); return i === -1 ? 99 : i }
 const filtered = ALL_VOICES.filter(v => {
   if (filter === 'all') return true
   if (filter === 'female') return v.gender === 'female'
@@ -553,7 +556,7 @@ const filtered = ALL_VOICES.filter(v => {
           </div>
 
           <div className={voicesExpanded?'':'vl-collapsed'} style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:12}}>
-            {[...filtered].sort((x,y)=>(FEATURED_VOICES.some(f=>f.name===y.name)?1:0)-(FEATURED_VOICES.some(f=>f.name===x.name)?1:0)).map((v,idx)=>{
+            {[...filtered].sort((x,y)=>topRank(x.voice_id)-topRank(y.voice_id)).map((v,idx)=>{
               const fv=FEATURED_VOICES.find(f=>f.name===v.name)
               return (
               <div key={v.voice_id} className={idx>=6?'voice-card vl-more':'voice-card'} onClick={()=>playPreview(v.voice_id)}>
