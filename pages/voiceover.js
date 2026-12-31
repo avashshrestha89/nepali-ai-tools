@@ -1,6 +1,7 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import VoiceChangerPromo from '../components/VoiceChangerPromo'
+import UseCaseVideos from '../components/UseCaseVideos'
 import { useState, useEffect, useRef } from 'react'
 import { stripTags, AUTO_TAGS } from '../lib/tags'
 import { track } from '../lib/track'
@@ -1614,6 +1615,9 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
           </div>
         </div>
       </div>
+
+      {/* USE CASE VIDEOS */}
+      <UseCaseVideos background="#fafafa" />
 
       {/* SIGNUP MODAL */}
       {showSignup && (

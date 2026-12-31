@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from 'react'
 import HomepageDemoBox from '../components/HomepageDemoBox'
 import EditorialHeroBanner from '../components/EditorialHeroBanner'
 import VoiceChangerSection from '../components/VoiceChangerSection'
+import UseCaseVideos from '../components/UseCaseVideos'
+import FloatingVoicesButton from '../components/FloatingVoicesButton'
 
 const FORMSPREE_ID = 'xaqkjezd'
 
@@ -405,6 +407,10 @@ const filtered = ALL_VOICES.filter(v => {
         </div>
       </section>
 
+      {/* ══ USE CASE VIDEOS ══ */}
+      <UseCaseVideos ctaHref="/voiceover" background="#fff" />
+      <FloatingVoicesButton />
+
 {/* ══ REVIEWS — COMBINED ══ */}
 <section style={{padding:isMobile?'40px 16px':'60px 48px',background:'#fff',borderTop:'1px solid #f0f0f0'}}>
   <div style={{maxWidth:1100,margin:'0 auto'}}>
@@ -515,7 +521,7 @@ const filtered = ALL_VOICES.filter(v => {
   </div>
 </section>
       {/* ══ VOICE LIBRARY ══ */}
-      <section id="voices" style={{padding:isMobile?'48px 16px':'88px 48px',background:'#fff'}}>        <div style={{maxWidth:1100,margin:'0 auto'}}>
+      <section id="voices" style={{scrollMarginTop:70,padding:isMobile?'48px 16px':'88px 48px',background:'#fff'}}>        <div style={{maxWidth:1100,margin:'0 auto'}}>
           <div style={{textAlign:'center',marginBottom:isMobile?24:40}}>
             <h2 style={{fontFamily:'Sora,sans-serif',fontSize:'clamp(26px,3.5vw,44px)',fontWeight:800,letterSpacing:'-1px',marginBottom:14}}>
               The most natural{' '}
