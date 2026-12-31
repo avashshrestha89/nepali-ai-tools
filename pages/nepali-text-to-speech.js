@@ -496,7 +496,7 @@ export default function NepaliTextToSpeech() {
   {voice_id:'m3yAHyFEFKtbCIM5n7GF',name:'Asha',desc:'Conversational & Bright',gender:'Female',color:'#D81B60'},
   {voice_id:'6fZce9LFNG3iEITDfqZZ',name:'Chameli',desc:'Gen Z & Modern Reels',gender:'Female',color:'#E91E63'},
   {voice_id:'7PoJrtDD6yvTa56HTDt1',name:'Kritika',desc:'UGC & Influencer Content',gender:'Female',color:'#FF4081'},
-  {voice_id:'A6TsrDqI2qlO9AWAfZHY',name:'Shreya',desc:'Sultry Adult Narration',gender:'Female',color:'#AD1457'},
+  {voice_id:'VG7gYikNQ71LJ52W9fAD',name:'Anvi',desc:'Smooth Seductive Romantic',gender:'Female',color:'#AD1457'},
   {voice_id:'YDCfZMLWcUmsGvqHq0rS',name:'Reshma',desc:'Femme Fatale',gender:'Female',color:'#6A1B9A'},
   {voice_id:'CXoGcuszI2UkuF6sqV8W',name:'Nisha',desc:'Premium Female Commercial',gender:'Female',color:'#F06292'},
   {voice_id:'Df0A8fHl2LOO7kDNIlpg',name:'Chandramukhi',desc:'Mysterious & Powerful',gender:'Female',color:'#4A148C'},
