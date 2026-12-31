@@ -11,7 +11,7 @@ const FEATURED_VOICES = [
   { voice_id: 'fhEKxEVaYaowRzjwfh6b', name: 'News Voice', photo: '/news-voice.jpg', pos: 'center 20%' },
   { voice_id: 'gU0LNdkMOQCOrPrwtbee', name: 'Saurav', photo: '/saurav.jpg', pos: 'center 12%' },
   { voice_id: 'ttdbme4R1Xu2uQuj8Mcz', name: 'Urvashi', photo: '/urvashi.jpg', pos: 'center 30%' },
-  { voice_id: 'A6TsrDqI2qlO9AWAfZHY', name: 'Shreya', photo: '/shreya.jpg', pos: 'center' },
+  { voice_id: 'VG7gYikNQ71LJ52W9fAD', name: 'Anvi', photo: '/shreya.jpg', pos: 'center' },
   { 
     voice_id: '1zUSi8LeHs9M2mV8X6YS', 
       name: 'Priyanka', 
@@ -83,7 +83,7 @@ const ALL_VOICES = [
   { voice_id: 'm3yAHyFEFKtbCIM5n7GF', name: 'Asha', desc: 'Conversational & Bright', color: '#D81B60', initial: 'A', gender: 'female' },
   { voice_id: '6fZce9LFNG3iEITDfqZZ', name: 'Chameli', desc: 'Gen Z & Modern Reels', color: '#E91E63', initial: 'C', gender: 'female' },
   { voice_id: '7PoJrtDD6yvTa56HTDt1', name: 'Kritika', desc: 'UGC & Influencer Content', color: '#FF4081', initial: 'K', gender: 'female' },
-  { voice_id: 'A6TsrDqI2qlO9AWAfZHY', name: 'Shreya', desc: 'Sultry Adult Narration', color: '#AD1457', initial: 'S', gender: 'female' },
+  { voice_id: 'VG7gYikNQ71LJ52W9fAD', name: 'Anvi', desc: 'Smooth Seductive Romantic', color: '#AD1457', initial: 'S', gender: 'female' },
   { voice_id: 'YDCfZMLWcUmsGvqHq0rS', name: 'Reshma', desc: 'Femme Fatale', color: '#6A1B9A', initial: 'R', gender: 'female' },
   { voice_id: 'nz8zH5px6I7CAT1IHAwU', name: 'Aryan', desc: 'Luxury Ads & Commercials', color: '#1B5E20', initial: 'A', gender: 'male' },
   { voice_id: 'CXoGcuszI2UkuF6sqV8W', name: 'Nisha', desc: 'Premium Female Commercial', color: '#F06292', initial: 'N', gender: 'female' },
@@ -171,7 +171,7 @@ function playPreview(voiceId) {
   }
 
 // Pinned to the top of the grid, in this order (stable sort keeps the rest as listed).
-const TOP_VOICE_IDS = ['fhEKxEVaYaowRzjwfh6b','FszY75334ExxVmg7yl0U','gU0LNdkMOQCOrPrwtbee','ttdbme4R1Xu2uQuj8Mcz','1zUSi8LeHs9M2mV8X6YS','A6TsrDqI2qlO9AWAfZHY']
+const TOP_VOICE_IDS = ['fhEKxEVaYaowRzjwfh6b','FszY75334ExxVmg7yl0U','gU0LNdkMOQCOrPrwtbee','ttdbme4R1Xu2uQuj8Mcz','1zUSi8LeHs9M2mV8X6YS','VG7gYikNQ71LJ52W9fAD']
 const topRank = id => { const i = TOP_VOICE_IDS.indexOf(id); return i === -1 ? 99 : i }
 const filtered = ALL_VOICES.filter(v => {
   if (filter === 'all') return true
@@ -179,7 +179,7 @@ const filtered = ALL_VOICES.filter(v => {
   if (filter === 'male') return v.gender === 'male'
   if (filter === 'news') return ['Vanishree','Urvashi','Bishnu','Dhurundhar','Karan','Prakash'].includes(v.name)
   if (filter === 'social') return ['Arjun','Anika','Rohan','Suraj','Saurav','Chameli','Kritika'].includes(v.name)
-  if (filter === 'romantic') return ['Priyanka','Rudra','Sunita','Monika','Shreya','Reshma'].includes(v.name)
+  if (filter === 'romantic') return ['Priyanka','Rudra','Sunita','Monika','Anvi','Reshma'].includes(v.name)
   if (filter === 'business') return ['Ridhi','Shraddha','Vikram','Anjali','Aryan','Nisha'].includes(v.name)
   if (filter === 'conversational') return ['Asha','Mina'].includes(v.name)
   if (filter === 'dark') return ['Sanjay','Chandramukhi'].includes(v.name)
