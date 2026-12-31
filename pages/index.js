@@ -8,6 +8,10 @@ import VoiceChangerSection from '../components/VoiceChangerSection'
 const FORMSPREE_ID = 'xaqkjezd'
 
 const FEATURED_VOICES = [
+  { voice_id: 'fhEKxEVaYaowRzjwfh6b', name: 'News Voice', photo: '/news-voice.jpg', pos: 'center 20%' },
+  { voice_id: 'gU0LNdkMOQCOrPrwtbee', name: 'Saurav', photo: '/saurav.jpg', pos: 'center 12%' },
+  { voice_id: 'ttdbme4R1Xu2uQuj8Mcz', name: 'Urvashi', photo: '/urvashi.jpg', pos: 'center 30%' },
+  { voice_id: 'A6TsrDqI2qlO9AWAfZHY', name: 'Shreya', photo: '/shreya.jpg', pos: 'center' },
   { 
     voice_id: '1zUSi8LeHs9M2mV8X6YS', 
       name: 'Priyanka', 
@@ -87,9 +91,9 @@ const ALL_VOICES = [
   { voice_id: 'Df0A8fHl2LOO7kDNIlpg', name: 'Chandramukhi', desc: 'Mysterious & Powerful', color: '#4A148C', initial: 'C', gender: 'female' },
   { voice_id: 'zA6D7RyKdc2EClouEMkP', name: 'Sonia', desc: 'Tranquil ASMR & Meditation', color: '#26A69A', initial: 'S', gender: 'female' },
   { voice_id: 'GL7nHO5mDrxcHlJPJK5T', name: 'Veronika', desc: 'Serene ASMR Whispering', color: '#80CBC4', initial: 'V', gender: 'female' },
-  { voice_id: 'AOcFmArJRFU8k5zbDwf6', name: 'Tulsi', desc: 'News Reporter & Anchor', color: '#388E3C', initial: 'T', gender: 'female' },
-  { voice_id: 'y2H4TwIU5I2L0JXOdBeX', name: 'Kesari', desc: 'Confident News Anchor', color: '#E65100', initial: 'K', gender: 'female' },
-  { voice_id: 'M1baVR22tUikfDMapkh7', name: 'Shivam', desc: 'Calm Polished News', color: '#283593', initial: 'S', gender: 'male' },
+  { voice_id: 'AOcFmArJRFU8k5zbDwf6', name: 'Tulsi', desc: 'Friendly Reporter Tone', color: '#388E3C', initial: 'T', gender: 'female' },
+  { voice_id: 'y2H4TwIU5I2L0JXOdBeX', name: 'Kesari', desc: 'Confident & Clear', color: '#E65100', initial: 'K', gender: 'female' },
+  { voice_id: 'M1baVR22tUikfDMapkh7', name: 'Shivam', desc: 'Calm & Polished', color: '#283593', initial: 'S', gender: 'male' },
   { voice_id: 'fhEKxEVaYaowRzjwfh6b', name: 'News Voice', desc: 'Deep Bass & Commanding', color: '#5E35B1', initial: 'N', gender: 'male' },
   { voice_id: '0lp4RIz96WD1RUtvEu3Q', name: 'Baje Narsingh', desc: 'Warm Grandfather Storyteller', color: '#8D6E63', initial: 'B', gender: 'male' },
   { voice_id: 'nHNkELQbrfezWkoq8Q84', name: 'Aakash', desc: 'Narrator & Storyteller', color: '#0097A7', initial: 'A', gender: 'male' },
@@ -166,6 +170,9 @@ function playPreview(voiceId) {
     audio.onerror = () => { setPlayingId(null); setActiveScript(null) }
   }
 
+// Pinned to the top of the grid, in this order (stable sort keeps the rest as listed).
+const TOP_VOICE_IDS = ['fhEKxEVaYaowRzjwfh6b','FszY75334ExxVmg7yl0U','gU0LNdkMOQCOrPrwtbee','ttdbme4R1Xu2uQuj8Mcz','1zUSi8LeHs9M2mV8X6YS','A6TsrDqI2qlO9AWAfZHY']
+const topRank = id => { const i = TOP_VOICE_IDS.indexOf(id); return i === -1 ? 99 : i }
 const filtered = ALL_VOICES.filter(v => {
   if (filter === 'all') return true
   if (filter === 'female') return v.gender === 'female'
@@ -553,12 +560,12 @@ const filtered = ALL_VOICES.filter(v => {
           </div>
 
           <div className={voicesExpanded?'':'vl-collapsed'} style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:12}}>
-            {[...filtered].sort((x,y)=>(FEATURED_VOICES.some(f=>f.name===y.name)?1:0)-(FEATURED_VOICES.some(f=>f.name===x.name)?1:0)).map((v,idx)=>{
+            {[...filtered].sort((x,y)=>topRank(x.voice_id)-topRank(y.voice_id)).map((v,idx)=>{
               const fv=FEATURED_VOICES.find(f=>f.name===v.name)
               return (
               <div key={v.voice_id} className={idx>=6?'voice-card vl-more':'voice-card'} onClick={()=>playPreview(v.voice_id)}>
                 {fv && fv.photo ? (
-                  <img src={fv.photo} alt={v.name} loading="lazy" width={46} height={46} style={{width:46,height:46,borderRadius:12,objectFit:'cover',flexShrink:0}} />
+                  <img src={fv.photo} alt={v.name} loading="lazy" width={46} height={46} style={{width:46,height:46,borderRadius:12,objectFit:'cover',objectPosition:fv.pos||'center',flexShrink:0}} />
                 ) : (
                 <div style={{width:46,height:46,borderRadius:12,background:`linear-gradient(135deg,${v.color},${v.color}88)`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:17,fontWeight:700,color:'#fff',flexShrink:0}}>
                   {v.initial}

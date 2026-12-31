@@ -2,7 +2,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import { upload } from '@vercel/blob/client'
-import { VOICE_CATEGORIES, VOICES } from '../lib/voices'
+import { VOICE_PICKER_CATEGORIES, VOICES } from '../lib/voices'
 import {
   voiceChangerCost, MAX_SECONDS, MAX_UPLOAD_BYTES, UPLOAD_PREFIX, DURATION_TOLERANCE,
 } from '../lib/voiceChanger'
@@ -195,7 +195,7 @@ export default function VoiceChanger() {
               <span style={label}>2. Choose the voice you want to hear</span>
               <select value={voice.voice_id} onChange={e => setVoice(VOICES.find(v => v.voice_id === e.target.value))} disabled={busy}
                 style={{ width: '100%', padding: '10px 12px', fontSize: 14, borderRadius: 10, border: '1.5px solid #e0e0e0', background: '#fff' }}>
-                {VOICE_CATEGORIES.map(cat => (
+                {VOICE_PICKER_CATEGORIES.map(cat => (
                   <optgroup key={cat.category} label={cat.category}>
                     {cat.voices.map(v => <option key={v.voice_id} value={v.voice_id}>{v.name} — {v.desc}</option>)}
                   </optgroup>
