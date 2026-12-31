@@ -1335,6 +1335,13 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
 
 {/* Generate button */}
 <div className="vo-o-80 vo-genwrap">
+{isPremiumVoice(selectedVoice) && (
+  <div role="note" style={{background:'#FFF3CC',border:'1.5px solid #E3B341',borderRadius:12,padding:'10px 14px',marginBottom:10,fontSize:13,lineHeight:1.45,color:'#5C3D00'}}>
+    <div style={{fontWeight:800,color:PREMIUM_GOLD}}>⭐ Premium voice: uses {selectedVoice.creditMultiplier}x credits</div>
+    <div>{selectedVoice.name} costs {selectedVoice.creditMultiplier} credits for every character. {billableLength > 0 ? `Your script (${billableLength.toLocaleString()} characters) will use ${voiceCost.toLocaleString()} credits.` : 'Normal voices cost 1 credit per character.'}</div>
+    <div style={{fontSize:12,color:'#7A5A1E',marginTop:2}}>प्रिमियम आवाज: प्रत्येक अक्षरको {selectedVoice.creditMultiplier} क्रेडिट लाग्छ। सामान्य आवाजमा १ क्रेडिट।</div>
+  </div>
+)}
 <button className="vo-generate vo-btn" onClick={handleGenerate} disabled={!canGenerate} aria-busy={loading}
   style={{width:'100%',padding:'14px',borderRadius:12,border:'none',
     background:canGenerate?'#DC143C':'#ccc',
