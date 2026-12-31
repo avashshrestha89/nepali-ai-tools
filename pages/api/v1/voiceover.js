@@ -6,6 +6,7 @@
 // Returns: MP3 audio file
 
 import { Redis } from '@upstash/redis'
+import { getCreditMultiplier } from '../../../lib/voices'
 import { isFrozen, FROZEN_MESSAGE } from '../../../lib/freeze'
 
 const redis = new Redis({
@@ -13,7 +14,7 @@ const redis = new Redis({
   token: process.env.UPSTASH_REDIS_REST_TOKEN,
 })
 
-const VOICEOVER_CREDIT_COST = 25
+const BASE_VOICEOVER_CREDIT_COST = 25
 const MAX_CHARS = 2000
 const RATE_LIMIT_REQUESTS = 10
 const RATE_LIMIT_WINDOW = 60 // seconds
@@ -72,6 +73,8 @@ export default async function handler(req, res) {
       valid_voices: VALID_VOICE_IDS
     })
   }
+
+  const VOICEOVER_CREDIT_COST = BASE_VOICEOVER_CREDIT_COST * getCreditMultiplier(voiceId)   // premium voices cost more
 
   // 4 — Check credits
   const raw = await redis.get(`user:${email}`)

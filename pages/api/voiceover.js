@@ -1,4 +1,5 @@
 import fetch from 'node-fetch'
+import { getCreditMultiplier } from '../../lib/voices'
 import { put, del } from '@vercel/blob'
 import { Redis } from '@upstash/redis'
 import { createHash } from 'crypto'
@@ -270,9 +271,10 @@ export default async function handler(req, res) {
         error: `Maximum ${LEGACY_CHAR_LIMIT} characters allowed on your plan.`,
       })
     }
-    cost = LEGACY_VOICEOVER_COST
+    cost = LEGACY_VOICEOVER_COST * getCreditMultiplier(voiceId)
   } else {
-    cost = billableChars   // 1 credit per spoken character (tags are free)
+    // 1 credit per spoken character (tags are free), times the voice's multiplier (premium voices = 2x)
+    cost = billableChars * getCreditMultiplier(voiceId)
   }
 
   // ── Idempotency key setup ─────────────────────────────────────────────────
