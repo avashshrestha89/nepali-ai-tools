@@ -1109,14 +1109,14 @@ const filtered = ALL_VOICES.filter(v => {
           <div style={{fontSize:14,color:'#1d1d1f',lineHeight:1.85}}>
             <p style={{margin:'0 0 14px'}}>Namaste! I&apos;m Avash Shrestha, the person behind Swor AI. I&apos;m based in Kathmandu, Nepal.</p>
             <p style={{margin:'0 0 14px'}}>You might know me from Adopt a Dog Nepal or <a href="https://hamropets.com" target="_blank" rel="noopener noreferrer" style={{color:'#DC143C',fontWeight:600,textDecoration:'none'}}>HamroPets.com</a>. I&apos;ve run them since 2018 to help animals find homes.</p>
-            <p style={{margin:'0 0 14px'}}>I spent six years at <strong>Wells Fargo</strong> in Silicon Valley before moving into technology and compliance projects. I built Swor AI because Nepali creators deserve an easier way to make quality voiceovers without expensive recording setups.</p>
+            <p style={{margin:'0 0 14px'}}>I spent six years in <strong>California</strong> before moving into technology and compliance projects. I built Swor AI because Nepali creators deserve an easier way to make quality voiceovers without expensive recording setups.</p>
             <p style={{margin:'0 0 20px'}}>I confirm every eSewa and Khalti payment myself. Your credits never expire. And you can reach me directly on WhatsApp.</p>
           </div>
         ) : (
           <div style={{fontSize:14,color:'#1d1d1f',lineHeight:1.85}}>
             <p style={{margin:'0 0 14px'}}>नमस्ते! म Avash Shrestha हुँ, Swor AI पछाडिको मान्छे। म काठमाडौंमा बस्छु।</p>
             <p style={{margin:'0 0 14px'}}>तपाईंले मलाई Adopt a Dog Nepal वा <a href="https://hamropets.com" target="_blank" rel="noopener noreferrer" style={{color:'#DC143C',fontWeight:600,textDecoration:'none'}}>HamroPets.com</a> बाट चिन्नुहुन्छ होला। जनावरलाई घर दिलाउन मैले यी २०१८ देखि चलाउँदै आएको छु।</p>
-            <p style={{margin:'0 0 14px'}}>म सिलिकन भ्यालीमा <strong>Wells Fargo</strong> मा छ वर्ष काम गरेँ, त्यसपछि टेक्नोलोजी र कम्प्लायन्स प्रोजेक्टमा लागेँ। नेपाली क्रिएटरहरूले महँगो रेकर्डिङ सेटअप बिना राम्रो भ्वाइसओभर बनाउन सकून् भनेर मैले Swor AI बनाएँ।</p>
+            <p style={{margin:'0 0 14px'}}>म <strong>क्यालिफोर्नियामा</strong> छ वर्ष काम गरेँ, त्यसपछि टेक्नोलोजी र कम्प्लायन्स प्रोजेक्टमा लागेँ। नेपाली क्रिएटरहरूले महँगो रेकर्डिङ सेटअप बिना राम्रो भ्वाइसओभर बनाउन सकून् भनेर मैले Swor AI बनाएँ।</p>
             <p style={{margin:'0 0 20px'}}>eSewa र Khalti का हरेक भुक्तानी म आफैँ कन्फर्म गर्छु। तपाईंको क्रेडिट कहिल्यै सकिँदैन। र तपाईं मलाई WhatsApp मा सिधै सम्पर्क गर्न सक्नुहुन्छ।</p>
           </div>
         )}
