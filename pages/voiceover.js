@@ -780,7 +780,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
                       <div style={{width:38,height:38,borderRadius:9,background:v.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:14,fontWeight:700,color:'#fff',flexShrink:0}}>{v.name[0]}</div>
                     )}
                     <div style={{minWidth:0}}>
-                      <div style={{fontSize:12,fontWeight:700,color:'#1d1d1f',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{v.name}</div>
+                      <div style={{fontSize:12,fontWeight:700,color:'#1d1d1f',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{v.name}{v.adult && <span style={{marginLeft:6,background:'#1d1d1f',color:'#fff',fontSize:9,fontWeight:800,padding:'1px 5px',borderRadius:5,verticalAlign:'middle'}}>18+</span>}</div>
                       <div style={{fontSize:10,color:'#888',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.desc}</div>
                     </div>
                     <button type="button" onClick={e => { e.stopPropagation(); playPreview(v.voice_id) }}
@@ -841,7 +841,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
               onClick={() => { setSelectedVoice(v); setShowVoicePanel(false) }}>
               <div style={{width:28,height:28,borderRadius:7,background:v.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:'#fff',flexShrink:0}}>{v.name[0]}</div>
               <div style={{minWidth:0}}>
-                <div style={{fontSize:12,fontWeight:700,color:'#1d1d1f'}}>{v.name}</div>
+                <div style={{fontSize:12,fontWeight:700,color:'#1d1d1f'}}>{v.name}{v.adult && <span style={{marginLeft:6,background:'#1d1d1f',color:'#fff',fontSize:9,fontWeight:800,padding:'1px 5px',borderRadius:5,verticalAlign:'middle'}}>18+</span>}</div>
                 <div style={{fontSize:10,color:'#888',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.desc}</div>
               </div>
               <button onClick={e => { e.stopPropagation(); playPreview(v.voice_id) }}

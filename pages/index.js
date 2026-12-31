@@ -88,7 +88,7 @@ const ALL_VOICES = [
   { voice_id: 'm3yAHyFEFKtbCIM5n7GF', name: 'Asha', desc: 'Conversational & Bright', color: '#D81B60', initial: 'A', gender: 'female' },
   { voice_id: '6fZce9LFNG3iEITDfqZZ', name: 'Chameli', desc: 'Gen Z & Modern Reels', color: '#E91E63', initial: 'C', gender: 'female' },
   { voice_id: '7PoJrtDD6yvTa56HTDt1', name: 'Kritika', desc: 'UGC & Influencer Content', color: '#FF4081', initial: 'K', gender: 'female' },
-  { voice_id: 'VG7gYikNQ71LJ52W9fAD', name: 'Anvi', desc: 'Smooth Seductive Romantic', color: '#AD1457', initial: 'S', gender: 'female' },
+  { voice_id: 'VG7gYikNQ71LJ52W9fAD', name: 'Anvi', desc: 'Smooth Seductive Romantic', color: '#AD1457', initial: 'A', gender: 'female', adult: true },
   { voice_id: 'YDCfZMLWcUmsGvqHq0rS', name: 'Reshma', desc: 'Femme Fatale', color: '#6A1B9A', initial: 'R', gender: 'female' },
   { voice_id: 'nz8zH5px6I7CAT1IHAwU', name: 'Aryan', desc: 'Luxury Ads & Commercials', color: '#1B5E20', initial: 'A', gender: 'male' },
   { voice_id: 'CXoGcuszI2UkuF6sqV8W', name: 'Nisha', desc: 'Premium Female Commercial', color: '#F06292', initial: 'N', gender: 'female' },
@@ -577,7 +577,7 @@ const filtered = ALL_VOICES.filter(v => {
                 </div>
                 )}
                 <div style={{flex:1,minWidth:0}}>
-                  <div style={{fontSize:14,fontWeight:700,color:'#1d1d1f'}}>{v.name}</div>
+                  <div style={{fontSize:14,fontWeight:700,color:'#1d1d1f'}}>{v.name}{v.adult && <span style={{marginLeft:6,background:'#1d1d1f',color:'#fff',fontSize:9,fontWeight:800,padding:'1px 5px',borderRadius:5,verticalAlign:'middle'}}>18+</span>}</div>
                   <div style={{fontSize:12,color:'#999',marginTop:2}}>{v.desc}</div>
                   <div style={{fontSize:11,fontWeight:600,color:'#6e6e73',marginTop:4,textTransform:'capitalize'}}>{v.gender}</div>
                 </div>
