@@ -24,7 +24,7 @@ const PACKS = [
     usd: 4.99,
     credits: '8,000',
     popular: false,
-    features: ['8,000 Swor Credits', '~26-32 voiceovers (30 sec each)', 'All 30 voices', 'Credits never expire'],
+    features: ['8,000 Swor Credits', '~26-32 voiceovers (30 sec each)', 'All 37 voices', 'Credits never expire'],
     color: '#1976D2',
   },
   {
@@ -34,7 +34,7 @@ const PACKS = [
     usd: 8.99,
     credits: '20,000',
     popular: true,
-    features: ['20,000 Swor Credits', '~66-80 voiceovers (30 sec each)', 'All 30 voices', 'Credits never expire'],
+    features: ['20,000 Swor Credits', '~66-80 voiceovers (30 sec each)', 'All 37 voices', 'Credits never expire'],
     color: '#DC143C',
   },
   {
@@ -44,7 +44,7 @@ const PACKS = [
     usd: 19.99,
     credits: '50,000',
     popular: false,
-    features: ['50,000 Swor Credits (Lifetime)', '5 AI Music Tracks', 'All 30 voices', 'Credits never expire', 'Founders status forever'],
+    features: ['50,000 Swor Credits (Lifetime)', '5 AI Music Tracks', 'All 37 voices', 'Credits never expire', 'Founders status forever'],
     color: '#C9940A',
   },
 ]
@@ -594,7 +594,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title>Nepali AI Voiceover Generator — Swor AI</title>
-        <meta name="description" content="Generate professional Nepali AI voiceovers in seconds using 30 natural voices. Add emotion tags like [excited] or [calm], use AI script generator, and download MP3 instantly. Credits never expire. Pay with eSewa or Khalti." />
+        <meta name="description" content="Generate professional Nepali AI voiceovers in seconds using 37 natural voices. Add emotion tags like [excited] or [calm], use AI script generator, and download MP3 instantly. Credits never expire. Pay with eSewa or Khalti." />
         <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet" />
       </Head>
 

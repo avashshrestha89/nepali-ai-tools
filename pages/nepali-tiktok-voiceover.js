@@ -7,7 +7,7 @@ export default function NepaliTiktokVoiceover() {
       <Head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>Nepali TikTok Voiceover Generator — Free AI Nepali Voice | Swor AI</title>
-<meta name="description" content="Best Nepali AI voiceover for TikTok. Generate professional Nepali narration for TikTok videos in seconds using 30 natural AI voices. No microphone needed. Try free at meroadai.com" />        <meta name="keywords" content="nepali tiktok voiceover, nepali reels voiceover, nepali voice for tiktok, tiktok nepali voice generator, nepali ai voice tiktok, nepali voiceover for reels, nepali content creator voice, tiktok voice nepali" />
+<meta name="description" content="Best Nepali AI voiceover for TikTok. Generate professional Nepali narration for TikTok videos in seconds using 37 natural AI voices. No microphone needed. Try free at meroadai.com" />        <meta name="keywords" content="nepali tiktok voiceover, nepali reels voiceover, nepali voice for tiktok, tiktok nepali voice generator, nepali ai voice tiktok, nepali voiceover for reels, nepali content creator voice, tiktok voice nepali" />
         <link rel="canonical" href="https://meroadai.com/nepali-tiktok-voiceover" />
         <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </Head>
@@ -46,7 +46,7 @@ export default function NepaliTiktokVoiceover() {
               Generate TikTok Voiceover Free →
             </button>
           </Link>
-          <div style={{fontSize:13,color:'#999',marginTop:12}}>✓ 30 Nepali voices &nbsp;·&nbsp; ✓ Emotion control &nbsp;·&nbsp; ✓ 100% royalty-free &nbsp;·&nbsp; ✓ Download MP3</div>
+          <div style={{fontSize:13,color:'#999',marginTop:12}}>✓ 37 Nepali voices &nbsp;·&nbsp; ✓ Emotion control &nbsp;·&nbsp; ✓ 100% royalty-free &nbsp;·&nbsp; ✓ Download MP3</div>
         </div>
       </section>
 
@@ -59,7 +59,7 @@ export default function NepaliTiktokVoiceover() {
           <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:16}}>
             {[
               {step:'01',icon:'✍️',title:'Write your TikTok script',desc:'Type your Nepali script in Devanagari. Up to 500 characters per generation — perfect for a 30-40 second TikTok video.'},
-              {step:'02',icon:'🎙️',title:'Pick your voice',desc:'Choose from 30 AI Nepali voices. Add emotion tags like [excited] or [whispers] for dynamic TikTok delivery.'},
+              {step:'02',icon:'🎙️',title:'Pick your voice',desc:'Choose from 37 AI Nepali voices. Add emotion tags like [excited] or [whispers] for dynamic TikTok delivery.'},
               {step:'03',icon:'⬇️',title:'Download and import',desc:'Download your MP3 voiceover and import directly into CapCut, InShot, or TikTok\'s video editor. Done in under 60 seconds.'},
             ].map(s=>(
               <div key={s.step} style={{background:'#f5f5f7',borderRadius:16,padding:'24px'}}>
@@ -104,7 +104,7 @@ export default function NepaliTiktokVoiceover() {
           <div style={{textAlign:'center',marginTop:36}}>
             <Link href="/voiceover">
               <button style={{background:'#DC143C',color:'#fff',border:'none',padding:'14px 32px',borderRadius:12,fontSize:15,fontWeight:700,cursor:'pointer'}}>
-                Try All 30 Voices Free →
+                Try All 37 Voices Free →
               </button>
             </Link>
           </div>

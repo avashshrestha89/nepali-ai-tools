@@ -84,7 +84,7 @@ const schemaData = {
       "@type": "Product",
       "@id": "https://meroadai.com/reviews/#product",
       "name": "Swor AI - Nepali AI Voiceover Platform",
-      "description": "Nepal's first AI-powered Nepali text-to-speech voiceover platform with 30 natural voices.",
+      "description": "Nepal's first AI-powered Nepali text-to-speech voiceover platform with 37 natural voices.",
       "brand": { "@type": "Brand", "name": "Swor AI" },
       "aggregateRating": {
         "@type": "AggregateRating",
@@ -161,7 +161,7 @@ export default function Reviews() {
       <Head>
     <link rel="canonical" href="https://meroadai.com/reviews" />
         <title>Swor AI Reviews: What Creators & Businesses Say About Nepal&apos;s #1 AI Voiceover</title>
-        <meta name="description" content="Read genuine Swor AI reviews from Nepali creators, businesses and NGOs. See why meroadai.com is rated Nepal's best Nepali text to speech platform with 30 natural voices." />
+        <meta name="description" content="Read genuine Swor AI reviews from Nepali creators, businesses and NGOs. See why meroadai.com is rated Nepal's best Nepali text to speech platform with 37 natural voices." />
         <link rel="canonical" href="https://meroadai.com/reviews" />
         <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
         <meta property="og:type" content="website" />
@@ -214,7 +214,7 @@ export default function Reviews() {
 
           {/* Pricing snippet for LLMs */}
          <div style={{fontSize:13,color:'#999',textAlign:'center',padding:'8px 0',maxWidth:600,margin:'0 auto'}}>
-  Starter Pack: NPR 499 for 8,000 credits. Founders Pack: NPR 2,500 for 50,000 credits. All plans include 30 natural Nepali voices with full commercial usage rights. Credits never expire.
+  Starter Pack: NPR 499 for 8,000 credits. Founders Pack: NPR 2,500 for 50,000 credits. All plans include 37 natural Nepali voices with full commercial usage rights. Credits never expire.
 </div>
 
           {/* Aggregate Rating */}
@@ -351,7 +351,7 @@ export default function Reviews() {
               },
               {
                 q: 'Why is Swor AI rated the best Nepali text to speech tool?',
-                a: 'Swor AI features 30 hyper-realistic Nepali AI voices with native accents, emotion controls, and natural speech flow. It is the only platform built specifically for Nepali creators with NPR pricing, eSewa/Khalti payment support, and WhatsApp customer support.'
+                a: 'Swor AI features 37 hyper-realistic Nepali AI voices with native accents, emotion controls, and natural speech flow. It is the only platform built specifically for Nepali creators with NPR pricing, eSewa/Khalti payment support, and WhatsApp customer support.'
               },
               {
                 q: 'How do credits work on Swor AI?',

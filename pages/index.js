@@ -90,6 +90,9 @@ const ALL_VOICES = [
   { voice_id: 'AOcFmArJRFU8k5zbDwf6', name: 'Tulsi', desc: 'News Reporter & Anchor', color: '#388E3C', initial: 'T', gender: 'female' },
   { voice_id: 'y2H4TwIU5I2L0JXOdBeX', name: 'Kesari', desc: 'Confident News Anchor', color: '#E65100', initial: 'K', gender: 'female' },
   { voice_id: 'M1baVR22tUikfDMapkh7', name: 'Shivam', desc: 'Calm Polished News', color: '#283593', initial: 'S', gender: 'male' },
+  { voice_id: 'fhEKxEVaYaowRzjwfh6b', name: 'News Voice', desc: 'Deep Bass & Commanding', color: '#5E35B1', initial: 'N', gender: 'male' },
+  { voice_id: '0lp4RIz96WD1RUtvEu3Q', name: 'Baje Narsingh', desc: 'Warm Grandfather Storyteller', color: '#8D6E63', initial: 'B', gender: 'male' },
+  { voice_id: 'nHNkELQbrfezWkoq8Q84', name: 'Aakash', desc: 'Narrator & Storyteller', color: '#0097A7', initial: 'A', gender: 'male' },
 ]
 
 export default function Landing() {
@@ -198,7 +201,7 @@ const filtered = ALL_VOICES.filter(v => {
     <link rel="canonical" href="https://meroadai.com" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>Swor AI — Nepal's #1 Nepali AI Voice Generator & Text to Speech</title>
-<meta name="description" content="Nepal's #1 Nepali AI voice generator and text to speech platform. Generate professional Nepali voiceovers for TikTok, YouTube, news and ads using 30 natural AI voices. Free preview, no signup needed. Pay with eSewa or Khalti. Try free at meroadai.com" />
+<meta name="description" content="Nepal's #1 Nepali AI voice generator and text to speech platform. Generate professional Nepali voiceovers for TikTok, YouTube, news and ads using 37 natural AI voices. Free preview, no signup needed. Pay with eSewa or Khalti. Try free at meroadai.com" />
 <meta name="keywords" content="nepali text to speech, nepali ai voice generator, nepali voiceover, nepali tts free, ai nepali voice, swor ai, meroadai, nepali voice generator, nepali youtube voiceover, nepali tiktok voiceover, nepali ai music, devanagari text to speech" />
         <meta name="keywords" content="Nepali AI voice generator, नेपाली voiceover, Nepali subtitle generator, AI Nepali text to speech, Swor AI" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -637,7 +640,7 @@ const filtered = ALL_VOICES.filter(v => {
                 </div>
                 <div style={{fontSize:11,color:'#999'}}>नमस्ते! म तपाईँको आवाज हुँ...</div>
               </div>
-              <h3 style={{fontFamily:'Sora,sans-serif',fontSize:20,fontWeight:700,marginBottom:10}}>30 natural Nepali voices</h3>
+              <h3 style={{fontFamily:'Sora,sans-serif',fontSize:20,fontWeight:700,marginBottom:10}}>37 natural Nepali voices</h3>
               <p style={{fontSize:14,color:'#6e6e73',lineHeight:1.7}}>Each Nepali AI voice was built specifically for Nepali content — not translated from English or adapted from Hindi. Priyanka for romantic reels, Dhurundhar for documentaries, Sunita for everything in between.</p>
             </div>
 
@@ -757,7 +760,7 @@ const filtered = ALL_VOICES.filter(v => {
   <div style={isMobile?{borderTop:'2px dashed rgba(255,255,255,.35)',paddingTop:16}:{alignSelf:'stretch',borderLeft:'2px dashed rgba(255,255,255,.35)',paddingLeft:32,flex:1,display:'flex',flexDirection:'column',justifyContent:'center'}}>
     <div style={{fontFamily:'Sora,sans-serif',fontSize:isMobile?19:22,fontWeight:800,letterSpacing:'-0.3px',marginBottom:6}}>Mini Pack. Try it for real.</div>
     <div style={{fontSize:14,lineHeight:1.6,color:'rgba(255,255,255,.88)'}}>
-      2,500 credits, about 8 to 10 voiceovers of 30 seconds. All 30 voices. Credits never expire.
+      2,500 credits, about 8 to 10 voiceovers of 30 seconds. All 37 voices. Credits never expire.
     </div>
   </div>
   <div style={{flexShrink:0,paddingLeft:isMobile?0:32,display:'flex',flexDirection:'column',gap:6,alignItems:isMobile?'stretch':'center'}}>
@@ -787,7 +790,7 @@ const filtered = ALL_VOICES.filter(v => {
       {[
         '8,000 Swor Credits — never expire',
         'Unlimited subtitles forever',
-        'All 30 Nepali AI voices included',
+        'All 37 Nepali AI voices included',
         'Commercial usage rights'
       ].map(f=>(
         <div key={f} style={{fontSize:13,color:'#555',display:'flex',alignItems:'flex-start',gap:6}}>
@@ -875,7 +878,7 @@ const filtered = ALL_VOICES.filter(v => {
       {[
         '20,000 Swor Credits — never expire',
         'Unlimited subtitles forever',
-        'All 30 Nepali AI voices included',
+        'All 37 Nepali AI voices included',
         'Commercial usage rights',
         'Priority WhatsApp support',
         'Voice Changer included (new)'
