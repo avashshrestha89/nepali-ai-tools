@@ -1,7 +1,7 @@
 const PREVIEW_TEXT = 'नमस्ते! म स्वर एआई हुँ। तपाईँको भिडियो र अडियोलाई अझै राम्रो बनाउन म यसरी नै बोल्न सक्छु। ल भन्नुस्, आज हामी कस्तो कन्टेन्ट बनाउने?'
 
-// Tulsi, Kesari, Shivam
-const PREVIEW_ALLOWED = ['AOcFmArJRFU8k5zbDwf6', 'y2H4TwIU5I2L0JXOdBeX', 'M1baVR22tUikfDMapkh7']
+// Tulsi, Kesari, Shivam, News Voice, Baje Narsingh, Aakash
+const PREVIEW_ALLOWED = ['AOcFmArJRFU8k5zbDwf6', 'y2H4TwIU5I2L0JXOdBeX', 'M1baVR22tUikfDMapkh7', 'fhEKxEVaYaowRzjwfh6b', '0lp4RIz96WD1RUtvEu3Q', 'nHNkELQbrfezWkoq8Q84']
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })

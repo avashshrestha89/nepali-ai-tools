@@ -7,7 +7,7 @@ export default function NepaliYoutubeVoiceover() {
       <Head>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <title>Nepali YouTube Voiceover Generator — Free AI Nepali Voice | Swor AI</title>
-<meta name="description" content="Best Nepali AI voiceover for YouTube. Create faceless Nepali YouTube channels using 30 natural AI voices. Generate studio-quality narration in seconds. 100% royalty-free for YouTube monetization." />        <meta name="keywords" content="nepali youtube voiceover, nepali voice for youtube, faceless nepali youtube channel, nepali youtube narration, nepali documentary voice youtube, nepali ai voice youtube, nepali youtube voice generator, nepali voice without microphone" />
+<meta name="description" content="Best Nepali AI voiceover for YouTube. Create faceless Nepali YouTube channels using 37 natural AI voices. Generate studio-quality narration in seconds. 100% royalty-free for YouTube monetization." />        <meta name="keywords" content="nepali youtube voiceover, nepali voice for youtube, faceless nepali youtube channel, nepali youtube narration, nepali documentary voice youtube, nepali ai voice youtube, nepali youtube voice generator, nepali voice without microphone" />
         <link rel="canonical" href="https://meroadai.com/nepali-youtube-voiceover" />
         <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </Head>
@@ -46,7 +46,7 @@ export default function NepaliYoutubeVoiceover() {
               Generate YouTube Voiceover Free →
             </button>
           </Link>
-          <div style={{fontSize:13,color:'#999',marginTop:12}}>✓ 30 Nepali voices &nbsp;·&nbsp; ✓ No microphone needed &nbsp;·&nbsp; ✓ 100% royalty-free &nbsp;·&nbsp; ✓ Download MP3</div>
+          <div style={{fontSize:13,color:'#999',marginTop:12}}>✓ 37 Nepali voices &nbsp;·&nbsp; ✓ No microphone needed &nbsp;·&nbsp; ✓ 100% royalty-free &nbsp;·&nbsp; ✓ Download MP3</div>
         </div>
       </section>
 
@@ -106,7 +106,7 @@ export default function NepaliYoutubeVoiceover() {
           <div style={{textAlign:'center',marginTop:36}}>
             <Link href="/voiceover">
               <button style={{background:'#DC143C',color:'#fff',border:'none',padding:'14px 32px',borderRadius:12,fontSize:15,fontWeight:700,cursor:'pointer'}}>
-                Try All 30 Voices Free →
+                Try All 37 Voices Free →
               </button>
             </Link>
           </div>
