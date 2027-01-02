@@ -696,7 +696,7 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
           .vo-main{display:flex;flex-direction:column;gap:12px;padding:16px 16px 28px}
           .vo-col,.vo-col-right{display:contents!important}
           .vo-main [class*="vo-o-"]{margin-bottom:0!important}
-          .vo-o-5{order:5}.vo-o-10{order:10}.vo-o-20{order:20}.vo-o-21{order:21}.vo-o-30{order:30}.vo-o-40{order:40}.vo-o-50{order:50}
+          .vo-o-3{order:3}.vo-o-4{order:4}.vo-o-5{order:5}.vo-o-10{order:10}.vo-o-20{order:20}.vo-o-21{order:21}.vo-o-30{order:30}.vo-o-40{order:40}.vo-o-50{order:50}
           .vo-o-55{order:55}.vo-o-60{order:60}.vo-o-70{order:70}.vo-o-58{order:58}.vo-o-80{order:80}.vo-o-82{order:82}.vo-o-88{order:88}.vo-o-85{order:85}.vo-o-86{order:86}
           .vo-o-90{order:90}.vo-o-95{order:95}.vo-o-96{order:96}.vo-o-97{order:97}.vo-o-100{order:100}.vo-o-105{order:105}
           .vo-o-110{order:110}.vo-o-120{order:120}.vo-o-130{order:130}.vo-o-140{order:140}
@@ -773,6 +773,62 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
 
         {/* LEFT — TEXT AREA */}
         <div className="vo-col">
+          {/* Voice selector pill */}
+          <div className="vo-o-3" style={{marginBottom:12}}>
+          <div id="vo-voice-label" style={{display:'flex',alignItems:'baseline',gap:8,flexWrap:'wrap',margin:'0 2px 6px'}}>
+            <span style={{fontSize:14,fontWeight:800,color:'#1d1d1f'}}>Your voice for this voiceover</span>
+            <span lang="ne" style={{fontSize:13,fontWeight:700,color:'#1976D2',fontFamily:"'Noto Sans Devanagari','Manrope',sans-serif"}}>तपाईंको आवाज</span>
+          </div>
+          <div role="button" tabIndex={0} aria-expanded={showVoicePanel} aria-labelledby="vo-voice-label"
+            style={{background:'#fff',borderRadius:14,border:'2px solid #1976D2',padding:'12px 16px',display:'flex',alignItems:'center',justifyContent:'space-between',cursor:'pointer',minHeight:56}}
+            onClick={() => setShowVoicePanel(!showVoicePanel)}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowVoicePanel(!showVoicePanel) } }}>
+            <div style={{display:'flex',alignItems:'center',gap:10}}>
+              <div style={{width:32,height:32,borderRadius:8,background:selectedVoice.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,fontWeight:700,color:'#fff'}}>
+                {selectedVoice.name[0]}
+              </div>
+              <div>
+                <div style={{fontSize:14,fontWeight:700,color:nameColor(selectedVoice)}}>{selectedVoice.name}<PremiumTag v={selectedVoice} /></div>
+                <div style={{fontSize:11,color:'#888'}}>{selectedVoice.desc}{isPremiumVoice(selectedVoice) ? ` · uses ${selectedVoice.creditMultiplier}x credits` : ''}</div>
+              </div>
+            </div>
+            <div style={{display:'flex',alignItems:'center',gap:8}}>
+              <div style={{fontSize:11,fontWeight:600,color:'#1976D2',background:'#E8F4FD',padding:'3px 8px',borderRadius:6}}>
+                {selectedVoice.gender === 'F' ? 'Female' : 'Male'}
+              </div>
+              <span style={{color:'#1976D2',fontSize:13,fontWeight:700,whiteSpace:'nowrap'}}>{showVoicePanel ? 'Close ▲' : 'Change ▼'}</span>
+            </div>
+          </div>
+          </div>
+
+{/* Voice selection panel */}
+{showVoicePanel && (
+  <div className="fade-in vo-o-4" style={{background:'#fff',borderRadius:14,border:'1.5px solid #e8e8ed',padding:16,marginBottom:12}}>
+    {VOICE_PICKER_CATEGORIES.map(cat => (
+      <div key={cat.category} style={{marginBottom:16}}>
+        <div style={{fontSize:11,fontWeight:700,color:'#888',letterSpacing:'0.08em',textTransform:'uppercase',marginBottom:8,paddingBottom:6,borderBottom:'1px solid #f0f0f0'}}>
+          {cat.category}
+        </div>
+        <div className="vo-voicegrid">
+          {cat.voices.map(v => (
+            <div key={v.voice_id} className={`voice-chip${selectedVoice.voice_id === v.voice_id ? ' active' : ''}`}
+              onClick={() => { setSelectedVoice(v); setShowVoicePanel(false) }}>
+              <div style={{width:28,height:28,borderRadius:7,background:v.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:'#fff',flexShrink:0}}>{v.name[0]}</div>
+              <div style={{minWidth:0}}>
+                <div style={{fontSize:12,fontWeight:700,color:nameColor(v)}}>{v.name}<PremiumTag v={v} />{v.adult && <span style={{marginLeft:6,background:'#1d1d1f',color:'#fff',fontSize:9,fontWeight:800,padding:'1px 5px',borderRadius:5,verticalAlign:'middle'}}>18+</span>}</div>
+                <div style={{fontSize:10,color:'#888',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.desc}</div>
+              </div>
+              <button onClick={e => { e.stopPropagation(); playPreview(v.voice_id) }}
+                className="vo-voice-chip-btn" aria-label={`Preview ${v.name}`} style={{marginLeft:'auto',width:24,height:24,borderRadius:'50%',border:'none',background:playingPreview===v.voice_id?'#DC143C':'#f0f0f0',color:playingPreview===v.voice_id?'#fff':'#555',fontSize:9,cursor:'pointer',flexShrink:0}}>
+                {playingPreview === v.voice_id ? '■' : '▶'}
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+)}
           {NEW_VOICE_IDS.length > 0 && (
             <div className="vo-o-5 vo-new" style={{background:'linear-gradient(135deg,#fff5f7,#fff)',border:'1.5px solid rgba(220,20,60,.2)',borderRadius:14,padding:'12px 14px',marginBottom:12}}>
               <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginBottom:4}}>
@@ -780,7 +836,10 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
                 <span style={{fontSize:15,fontWeight:800,color:'#1d1d1f'}}>{NEW_VOICE_IDS.length} new voices added</span>
                 <span lang="ne" style={{fontSize:13,fontWeight:700,color:'#DC143C',fontFamily:"'Noto Sans Devanagari','Manrope',sans-serif"}}>{NEW_VOICE_IDS.length} नयाँ आवाज थपियो</span>
               </div>
-              <div style={{fontSize:12,color:'#6e6e73',marginBottom:10}}>Tap ▶ to listen. Tap the name to use it. · सुन्न ▶ थिच्नुहोस्, प्रयोग गर्न नाम थिच्नुहोस्।</div>
+              <div style={{fontSize:12,color:'#6e6e73',marginBottom:NEW_VOICE_IDS.includes(selectedVoice.voice_id)?6:10}}>Tap ▶ to listen. Tap a name to switch your voice to it. · सुन्न ▶ थिच्नुहोस्। आवाज बदल्न नाममा थिच्नुहोस्।</div>
+              {NEW_VOICE_IDS.includes(selectedVoice.voice_id) && (
+                <div role="status" style={{fontSize:12,fontWeight:700,color:'#1976D2',marginBottom:10}}>✓ {selectedVoice.name} is now your voice (see above) · <span lang="ne" style={{fontFamily:"'Noto Sans Devanagari','Manrope',sans-serif"}}>{selectedVoice.name} छानियो</span></div>
+              )}
               <div className="vo-newrow">
                 {NEW_VOICE_IDS.map(id => VOICES.find(v => v.voice_id === id)).filter(Boolean).map(v => (
                   <div key={v.voice_id} className={`voice-chip vo-newchip${selectedVoice.voice_id === v.voice_id ? ' active' : ''}`}
@@ -816,57 +875,6 @@ const canGenerate = billableLength > 0 && !loading && session !== null && sessio
               </button>
             </div>
           )}
-
-          {/* Voice selector pill */}
-          <div className="vo-o-20" role="button" tabIndex={0} aria-expanded={showVoicePanel} aria-label="Choose voice · आवाज छान्नुहोस्"
-            style={{background:'#fff',borderRadius:14,border:'1.5px solid #e8e8ed',padding:'12px 16px',marginBottom:12,display:'flex',alignItems:'center',justifyContent:'space-between',cursor:'pointer',minHeight:56}}
-            onClick={() => setShowVoicePanel(!showVoicePanel)}
-            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowVoicePanel(!showVoicePanel) } }}>
-            <div style={{display:'flex',alignItems:'center',gap:10}}>
-              <div style={{width:32,height:32,borderRadius:8,background:selectedVoice.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,fontWeight:700,color:'#fff'}}>
-                {selectedVoice.name[0]}
-              </div>
-              <div>
-                <div style={{fontSize:14,fontWeight:700,color:nameColor(selectedVoice)}}>{selectedVoice.name}<PremiumTag v={selectedVoice} /></div>
-                <div style={{fontSize:11,color:'#888'}}>{selectedVoice.desc}{isPremiumVoice(selectedVoice) ? ` · uses ${selectedVoice.creditMultiplier}x credits` : ''}</div>
-              </div>
-            </div>
-            <div style={{display:'flex',alignItems:'center',gap:8}}>
-              <div style={{fontSize:11,fontWeight:600,color:'#1976D2',background:'#E8F4FD',padding:'3px 8px',borderRadius:6}}>
-                {selectedVoice.gender === 'F' ? 'Female' : 'Male'}
-              </div>
-              <span style={{color:'#888',fontSize:14}}>{showVoicePanel ? '▲' : '▼'}</span>
-            </div>
-          </div>
-
-{/* Voice selection panel */}
-{showVoicePanel && (
-  <div className="fade-in vo-o-21" style={{background:'#fff',borderRadius:14,border:'1.5px solid #e8e8ed',padding:16,marginBottom:12}}>
-    {VOICE_PICKER_CATEGORIES.map(cat => (
-      <div key={cat.category} style={{marginBottom:16}}>
-        <div style={{fontSize:11,fontWeight:700,color:'#888',letterSpacing:'0.08em',textTransform:'uppercase',marginBottom:8,paddingBottom:6,borderBottom:'1px solid #f0f0f0'}}>
-          {cat.category}
-        </div>
-        <div className="vo-voicegrid">
-          {cat.voices.map(v => (
-            <div key={v.voice_id} className={`voice-chip${selectedVoice.voice_id === v.voice_id ? ' active' : ''}`}
-              onClick={() => { setSelectedVoice(v); setShowVoicePanel(false) }}>
-              <div style={{width:28,height:28,borderRadius:7,background:v.color,display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:'#fff',flexShrink:0}}>{v.name[0]}</div>
-              <div style={{minWidth:0}}>
-                <div style={{fontSize:12,fontWeight:700,color:nameColor(v)}}>{v.name}<PremiumTag v={v} />{v.adult && <span style={{marginLeft:6,background:'#1d1d1f',color:'#fff',fontSize:9,fontWeight:800,padding:'1px 5px',borderRadius:5,verticalAlign:'middle'}}>18+</span>}</div>
-                <div style={{fontSize:10,color:'#888',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{v.desc}</div>
-              </div>
-              <button onClick={e => { e.stopPropagation(); playPreview(v.voice_id) }}
-                className="vo-voice-chip-btn" aria-label={`Preview ${v.name}`} style={{marginLeft:'auto',width:24,height:24,borderRadius:'50%',border:'none',background:playingPreview===v.voice_id?'#DC143C':'#f0f0f0',color:playingPreview===v.voice_id?'#fff':'#555',fontSize:9,cursor:'pointer',flexShrink:0}}>
-                {playingPreview === v.voice_id ? '■' : '▶'}
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    ))}
-  </div>
-)}
 {/* AI Script Generator */}
 <details className="vo-acc vo-o-30" style={{background:'linear-gradient(135deg,#fff5f7,#fff)',border:'1.5px solid rgba(220,20,60,.15)',borderRadius:14,padding:0,marginBottom:12}}>
   <summary className="vo-acc-sum"><span className="vo-acc-title" style={{color:'#DC143C'}}>✨ AI Script Generator | AI स्क्रिप्ट लेखक</span><span className="vo-opt">[optional]</span></summary>
